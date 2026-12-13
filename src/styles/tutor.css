@@ -1,0 +1,155 @@
+/*
+ * Tutor, «Entrar con tu correo», «Tu cuenta» y /entrar/.
+ * Solo variables de tokens.css; las tres nuevas del tema ámbar llevan valor de reserva:
+ *   --scrim, --color-on-primary-tint, --color-highlight.
+ * Índice: 1 hoja del tutor · 2 mensajes · 3 pie (atajos, campo, contador) · 4 formulario de entrada
+ *         5 tu cuenta · 6 página /entrar/ · 7 movimiento · 8 cableado provisional de la barra superior
+ */
+
+/* ============ 1 · hoja del tutor ============ */
+html.tutor-abierto { overflow: hidden; }
+dialog.c-tutor {
+  position: fixed; inset: auto 0 0 0; margin: auto 0 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: auto; max-height: 88dvh;
+  background: var(--color-surface); color: var(--color-text-primary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+dialog.c-tutor[data-vista="chat"] { height: 88dvh; }
+dialog.c-tutor::backdrop { background: var(--scrim, rgba(31, 27, 22, .45)); }
+.c-tutor__hoja { display: flex; flex-direction: column; height: 100%; max-height: inherit; padding-bottom: env(safe-area-inset-bottom); }
+@media (min-width: 1024px) {
+  dialog.c-tutor, dialog.c-tutor[data-vista="chat"] {
+    inset: 0 0 0 auto; margin: 0 0 0 auto; width: min(440px, 100vw); height: 100dvh; max-height: 100dvh;
+    border-radius: 0; border-left: 1px solid var(--color-border-subtle);
+  }
+}
+.c-tutor__cab { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); border-bottom: 1px solid var(--color-border-subtle); flex: none; min-height: 60px; }
+.c-tutor__t { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; font: var(--text-headline); letter-spacing: 0; }
+.c-tutor__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); flex: none; }
+.c-tutor__chip {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: var(--text-footnote); padding: 4px 10px; border-radius: var(--radius-pill);
+  background: var(--color-primary-tint); color: var(--color-on-primary-tint, #2C1600);
+}
+.c-tutor__cerrar {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--touch-min); height: var(--touch-min); border: 0; border-radius: 50%; background: transparent;
+  color: var(--color-text-secondary); cursor: pointer;
+}
+.c-tutor__cerrar:hover { background: var(--color-surface-high); color: var(--color-text-primary); }
+.c-tutor__cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4) var(--space-5) var(--space-5); }
+.c-tutor__lead { font: var(--text-headline); margin: 0 0 var(--space-4); }
+.c-tutor__nota { font: var(--text-callout); color: var(--color-text-secondary); margin: 0; }
+.c-tutor__aviso {
+  font: var(--text-callout); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm);
+  background: var(--color-highlight, #FFF4CC); color: var(--color-on-primary-tint, #2C1600);
+}
+.c-tutor__elegir { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--space-4); }
+.c-tutor__elegir label { font: 600 .9375rem/1.3 var(--font-sans); }
+
+/* ============ 2 · mensajes ============ */
+.c-tutor__mensajes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.c-tutor__msg { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.c-tutor__msg--alumno { align-items: flex-end; }
+.c-tutor__burbuja { max-width: 92%; padding: 10px 14px; border-radius: var(--radius-md); font: var(--text-callout); overflow-wrap: anywhere; }
+.c-tutor__msg--tutor .c-tutor__burbuja { background: var(--color-surface-muted); border-top-left-radius: var(--radius-xs); }
+.c-tutor__msg--alumno .c-tutor__burbuja { max-width: 85%; background: var(--color-primary-tint); color: var(--color-on-primary-tint, #2C1600); border-top-right-radius: var(--radius-xs); white-space: pre-wrap; }
+.c-tutor__burbuja p { margin: 0 0 var(--space-2); }
+.c-tutor__burbuja > :last-child { margin-bottom: 0; }
+.c-md ul, .c-md ol { margin: 0 0 var(--space-2); padding-left: 1.25em; }
+.c-md li + li { margin-top: 4px; }
+.c-md code { font: 400 .875em/1.4 var(--font-mono); background: var(--color-surface-high); padding: 1px 5px; border-radius: 4px; }
+.c-md pre { margin: 0 0 var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-terminal-bg); color: var(--color-terminal-text); overflow-x: auto; white-space: pre; }
+.c-md pre code { background: none; padding: 0; color: inherit; font: var(--text-code); font-size: .8125rem; }
+.c-md a { overflow-wrap: anywhere; }
+.c-tutor__copiar {
+  border: 0; background: transparent; color: var(--color-primary); cursor: pointer;
+  font: 600 .8125rem/1 var(--font-sans); min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-xs);
+}
+.c-tutor__copiar:hover { text-decoration: underline; text-underline-offset: 3px; }
+.c-tutor__nota-msg { align-self: stretch; font: var(--text-footnote); font-weight: 400; color: var(--color-text-secondary); text-align: center; padding: 0 var(--space-2); }
+.c-tutor__nota-msg--error { text-align: left; font: var(--text-callout); color: var(--color-error); background: var(--color-error-tint); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+.c-tutor__escribiendo { margin: var(--space-3) 0 0; font: var(--text-footnote); font-weight: 400; color: var(--color-text-secondary); }
+
+/* ============ 3 · pie: atajos, campo, contador ============ */
+.c-tutor__pie { flex: none; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-3); border-top: 1px solid var(--color-border-subtle); background: var(--color-surface); }
+.c-tutor__atajos { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.c-tutor__atajo {
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;
+  font: 500 .875rem/1.2 var(--font-sans); min-height: 36px; padding: 4px 12px; border-radius: var(--radius-pill);
+}
+.c-tutor__atajo:hover:not([disabled]) { background: var(--color-primary-tint); border-color: var(--color-primary); color: var(--color-on-primary-tint, #2C1600); }
+.c-tutor__atajo[disabled] { opacity: .55; cursor: not-allowed; }
+.c-tutor__form { display: flex; align-items: flex-end; gap: var(--space-2); margin: 0; }
+.c-tutor__form textarea {
+  flex: 1; min-width: 0; min-height: var(--touch-min); max-height: 160px; resize: none; overflow-y: auto;
+  font: var(--text-callout); line-height: 1.4; padding: 11px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-primary);
+}
+.c-tutor__form textarea::placeholder { color: var(--color-text-tertiary); opacity: 1; }
+.c-tutor__enviar {
+  flex: none; width: var(--touch-min); height: var(--touch-min); border: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-primary); color: var(--color-on-primary);
+}
+.c-tutor__enviar:hover:not([disabled]) { background: var(--color-primary-strong); }
+.c-tutor__enviar[disabled] { opacity: .55; cursor: not-allowed; }
+.c-tutor__contador { margin: 0; font: var(--text-footnote); font-weight: 400; color: var(--color-text-tertiary); text-align: right; }
+
+/* ============ 4 · formulario «Entrar con tu correo» ============ */
+.c-entrar { display: grid; gap: var(--space-4); margin: 0; }
+.c-entrar__campos { display: grid; gap: var(--space-4); }
+.c-entrar__campo { display: flex; flex-direction: column; gap: 6px; }
+.c-entrar__campo label { font: 600 .9375rem/1.3 var(--font-sans); }
+.c-entrar__opcional { font-weight: 400; color: var(--color-text-secondary); }
+.c-entrar input[type="email"], .c-entrar input[type="text"] {
+  font: var(--text-body); color: var(--color-text-primary); background: var(--color-surface);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); min-height: var(--input-height); padding: var(--space-2) 14px; width: 100%;
+}
+.c-entrar input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; border-color: var(--color-primary); }
+.c-entrar__clausula { margin: 0; font: 400 .875rem/1.5 var(--font-sans); color: var(--color-text-secondary); background: var(--color-surface-sunken); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+.c-entrar__clausula strong { color: var(--color-text-primary); }
+.c-casilla { display: grid; grid-template-columns: 22px 1fr; gap: var(--space-3); align-items: start; font: var(--text-callout); cursor: pointer; }
+.c-casilla input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--color-primary); cursor: pointer; }
+.c-entrar__error { margin: 0; font: var(--text-callout); color: var(--color-error); background: var(--color-error-tint); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+.c-entrar__enviar { justify-self: start; }
+@media (max-width: 599px) { .c-entrar__enviar { justify-self: stretch; } }
+.c-entrar__enviado { margin: 0; font: var(--text-callout); background: var(--color-primary-tint); color: var(--color-on-primary-tint, #2C1600); border-radius: var(--radius-md); padding: var(--space-4); }
+
+/* ============ 5 · tu cuenta ============ */
+.c-cuenta { display: grid; gap: var(--space-4); }
+.c-cuenta p { margin: 0; }
+.c-cuenta__mensaje { font: var(--text-callout); background: var(--color-highlight, #FFF4CC); color: var(--color-on-primary-tint, #2C1600); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+.c-cuenta [data-cuenta-vista="dentro"] { display: grid; gap: var(--space-4); }
+.c-cuenta [data-cuenta-vista="dentro"][hidden] { display: none; }
+.c-cuenta__email { font: var(--text-body); overflow-wrap: anywhere; }
+.c-cuenta__sync { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--text-callout); color: var(--color-text-secondary); }
+.c-cuenta__luz { width: 8px; height: 8px; border-radius: 50%; background: var(--color-border-strong); flex: none; }
+.c-cuenta__sync[data-estado="guardado"] .c-cuenta__luz { background: var(--color-success); }
+.c-cuenta__sync[data-estado="pendiente"] .c-cuenta__luz { background: var(--color-primary); }
+.c-cuenta__sync[data-estado="error"] { color: var(--color-error); }
+.c-cuenta__sync[data-estado="error"] .c-cuenta__luz { background: var(--color-error); }
+.c-cuenta__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.c-cuenta__confirmar { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-error-tint); border: 1px solid var(--color-error); }
+.c-cuenta__confirmar[hidden] { display: none; }
+.c-cuenta__confirmar p { font: var(--text-callout); color: var(--color-text-primary); }
+.c-cuenta__confirmar .c-btn--peligro, .c-cuenta__confirmar .c-btn--peligro:hover { background: var(--color-error); color: var(--color-surface); }
+.c-cuenta__confirmar .c-btn--peligro:hover { box-shadow: inset 0 0 0 2px var(--color-text-primary); }
+
+/* ============ 6 · página /entrar/ ============ */
+.c-entrar-pagina { max-width: 560px; margin: 0 auto; padding: var(--space-4) 0 var(--space-8); }
+.c-entrar-pagina__estado { font: var(--text-headline); }
+.c-entrar-pagina__nota, .c-entrar-pagina__motivo { font: var(--text-callout); color: var(--color-text-secondary); margin-bottom: var(--space-5); }
+
+/* ============ 7 · movimiento ============ */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.c-tutor[open] { animation: tutor-sube var(--dur-state) var(--ease-standard); }
+  dialog.c-tutor[open]::backdrop { animation: tutor-velo var(--dur-state) var(--ease-standard); }
+  @media (min-width: 1024px) { dialog.c-tutor[open] { animation-name: tutor-entra; } }
+  .c-tutor__escribiendo:not([hidden]) { animation: tutor-pulso 1.4s ease-in-out infinite; }
+}
+@keyframes tutor-sube { from { transform: translateY(24px); opacity: 0; } }
+@keyframes tutor-entra { from { transform: translateX(24px); opacity: 0; } }
+@keyframes tutor-velo { from { opacity: 0; } }
+@keyframes tutor-pulso { 50% { opacity: .55; } }

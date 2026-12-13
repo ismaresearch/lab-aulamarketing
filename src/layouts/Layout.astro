@@ -6,6 +6,7 @@ import site from '../config/site.json';
 import TopBar from '../components/TopBar.astro';
 import TabBar from '../components/TabBar.astro';
 import JsonLd from '../components/JsonLd.astro';
+import TutorPanel from '../components/TutorPanel.astro';
 import { abs, recortar, breadcrumbLd, ORG } from '../lib/seo';
 import { CLAVE_UI } from '../lib/ui';
 
@@ -84,8 +85,9 @@ const claveUi = CLAVE_UI;
       </div>
     </div>
     <TabBar />
+    <TutorPanel />
     <div id="anuncios" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="toast" class="c-toast" hidden aria-hidden="true"></div>
-    <script>import '../client/app'; import '../client/piel'; import '../client/nav';</script>
+    <script>import '../client/app'; import '../client/piel'; import '../client/nav'; import '../client/tutor'; import '../client/cuenta';</script>
   </body>
 </html>

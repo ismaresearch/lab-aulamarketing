@@ -4,6 +4,7 @@
 import Layout from '../layouts/Layout.astro';
 import StorageNotice from '../components/StorageNotice.astro';
 import Icon from '../components/Icon.astro';
+import CuentaPanel from '../components/CuentaPanel.astro';
 import { getVariables, type Variable } from '../lib/datos';
 // datos esenciales: mismo criterio que el anillo de /mi-proyecto/
 const todos = getVariables().filter((v) => v.ambito === 'proyecto');
@@ -71,6 +72,7 @@ const esenciales = todos.filter(esencial).map((v) => v.id);
 
   <section id="cuenta" class="c-card c-cuenta c-seccion" data-js="cuenta-panel" aria-labelledby="cuenta-t">
     <h2 id="cuenta-t" class="c-titulo-2">Tu cuenta</h2>
+    <CuentaPanel />
   </section>
 
   <p class="c-aviso-local c-mis-pie" data-js="pie-local"><span class="c-dot c-dot--ok" aria-hidden="true"></span><span>Guardado solo en este navegador. Entra con tu correo para guardarlo en tu cuenta.</span></p>

@@ -1,0 +1,65 @@
+---
+// Hoja del tutor (ESPEC §2 y §7.5). Cerrada por defecto; la abre cualquier [data-js="tutor-abrir"].
+// Móvil: hoja inferior · escritorio (≥1024 px): panel lateral derecho superpuesto con velo (--scrim).
+// <dialog> modal: Esc cierra, el resto de la página queda inerte, foco atrapado y devuelto al botón (src/client/tutor.ts).
+// Contexto: atributos data-tutor-* de <body> (plan slug, título, id_seccion del paso, número y título del paso).
+// Fuera de un plan se elige uno en el <select> (los 14 planes, títulos de getPlanes() en build).
+import EntrarForm from './EntrarForm.astro';
+import { getPlanes } from '../lib/datos';
+import '../styles/tutor.css';
+const planes = getPlanes().map((p) => ({ slug: p.slug, titulo: p.titulo }));
+---
+<dialog id="tutor" class="c-tutor" data-js="tutor" role="dialog" aria-modal="true" aria-labelledby="tutor-t">
+  <div class="c-tutor__hoja">
+    <header class="c-tutor__cab">
+      <h2 id="tutor-t" class="c-tutor__t"><span class="c-tutor__punto" aria-hidden="true"></span>Tutor</h2>
+      <span class="c-tutor__chip" data-js="tutor-chip" hidden></span>
+      <button type="button" class="c-tutor__cerrar" data-js="tutor-cerrar" aria-label="Cerrar el tutor">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6Z" fill="currentColor" /></svg>
+      </button>
+    </header>
+
+    <div class="c-tutor__cuerpo" data-js="tutor-cuerpo">
+      <p class="c-tutor__aviso" data-js="tutor-aviso" role="status" hidden></p>
+      <p class="c-tutor__nota" data-tutor-vista="cargando">Cargando…</p>
+
+      <div data-tutor-vista="entrar" hidden>
+        <p class="c-tutor__lead">Entra con tu correo para hablar con el tutor</p>
+        <EntrarForm id="tutor-entrar" />
+      </div>
+
+      <div data-tutor-vista="consentir" hidden>
+        <p class="c-tutor__lead">Has entrado como <strong data-js="tutor-email"></strong>.</p>
+        <EntrarForm id="tutor-consentir" modo="consentir" />
+      </div>
+
+      <div data-tutor-vista="chat" hidden>
+        <div class="c-tutor__elegir" data-js="tutor-elegir" hidden>
+          <label for="tutor-plan">Elige un plan</label>
+          <select id="tutor-plan" data-js="tutor-plan">
+            <option value="">—</option>
+            {planes.map((p) => <option value={p.slug}>{p.titulo}</option>)}
+          </select>
+        </div>
+        <ol class="c-tutor__mensajes" data-js="tutor-mensajes" aria-label="Conversación con el tutor" aria-live="polite" aria-relevant="additions"></ol>
+        <p class="c-tutor__escribiendo" data-js="tutor-escribiendo" role="status" hidden>El tutor está escribiendo…</p>
+      </div>
+    </div>
+
+    <div class="c-tutor__pie" data-js="tutor-pie" hidden>
+      <div class="c-tutor__atajos" role="group" aria-label="Atajos">
+        <button type="button" class="c-tutor__atajo" data-atajo>Explícame la idea</button>
+        <button type="button" class="c-tutor__atajo" data-atajo>Adapta el prompt a lo mío</button>
+        <button type="button" class="c-tutor__atajo" data-atajo="revisa">Revisa mi respuesta</button>
+      </div>
+      <form class="c-tutor__form" data-js="tutor-form">
+        <label for="tutor-mensaje" class="sr-only">Mensaje</label>
+        <textarea id="tutor-mensaje" name="mensaje" rows="1" maxlength="8000" placeholder="Escribe al tutor…" required></textarea>
+        <button type="submit" class="c-tutor__enviar" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M11 20V7.8l-5.6 5.6L4 12l8-8 8 8-1.4 1.4L13 7.8V20Z" fill="currentColor" /></svg>
+        </button>
+      </form>
+      <p class="c-tutor__contador" data-js="tutor-contador" hidden></p>
+    </div>
+  </div>
+</dialog>
