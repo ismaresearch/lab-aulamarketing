@@ -77,7 +77,13 @@ document.querySelectorAll<HTMLElement>('[data-js="guia"]').forEach((grupo) => {
 });
 
 if (fases) {
-  pintarFase(faseDeAncla());
+  const inicial = faseDeAncla();
+  pintarFase(inicial);
+  // el navegador no puede saltar a un ancla que estaba oculta: se repite el salto al mostrar su fase
+  if (inicial > 1 && actual() === 'guiado') {
+    const destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    requestAnimationFrame(() => destino?.scrollIntoView({ block: 'start' }));
+  }
   fases.addEventListener('click', (ev) => {
     const a = (ev.target as HTMLElement).closest<HTMLElement>('[data-js="ir-fase"], [data-js="fase-seguir"]');
     if (!a) return;
