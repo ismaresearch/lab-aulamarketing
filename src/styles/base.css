@@ -420,6 +420,14 @@ details.c-details > .c-details__body { padding: 0 var(--space-4) var(--space-4);
 .c-continuar--banda { background: var(--color-primary-tint); box-shadow: none; }
 .c-continuar__ico { display: none; }
 @media (min-width: 1024px) { .c-continuar > .c-btn--bloque { width: auto; align-self: flex-start; } }
+/* banda «En curso» del inicio en escritorio: título · progreso · botón en una fila */
+@media (min-width: 1024px) {
+  .c-continuar:not(.c-continuar--banda) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px) auto; grid-template-areas: "cab cab cab" "t prog btn"; align-items: center; gap: var(--space-2) var(--space-6); }
+  .c-continuar:not(.c-continuar--banda) > .c-continuar__cab { grid-area: cab; }
+  .c-continuar:not(.c-continuar--banda) > .c-continuar__t { grid-area: t; }
+  .c-continuar:not(.c-continuar--banda) > .c-continuar__prog { grid-area: prog; }
+  .c-continuar:not(.c-continuar--banda) > .c-btn { grid-area: btn; align-self: center; }
+}
 @media (min-width: 1024px) {
   .c-continuar--banda { flex-direction: row; align-items: center; gap: var(--space-6); }
   .c-continuar__ico { display: inline-flex; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); align-items: center; justify-content: center; flex: none; }
