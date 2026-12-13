@@ -1,4 +1,4 @@
-// "Mis planes": entregables guardados por plan + exportación a Word (.docx).
+// «Mi progreso» (/mis-planes/): planes en curso (barra + «Continuar»), entregables guardados por plan y exportación a Word (.docx).
 // La maquetación vive en <template> de la página (capa de presentación); aquí solo se rellenan "slots".
 import site from '../config/site.json';
 import { leer, guardar, suscribir, anunciar, descargarBlob } from './estado';
@@ -8,6 +8,8 @@ interface EntLibro { id: string; titulo: string; texto: string; paso_url: string
 interface PlanMin { slug: string; titulo: string; capitulo: number; titulo_capitulo: string; url: string; categoria: string; pasos: PasoMin[]; entregables_libro: EntLibro[] }
 
 const raiz = document.querySelector<HTMLElement>('[data-js="mis-planes"]');
+const cursos = document.querySelector<HTMLElement>('[data-js="planes-curso"]');
+const cursosVacio = document.querySelector<HTMLElement>('[data-js="planes-vacio"]');
 
 function slot(el: ParentNode, nombre: string) {
   return el.querySelector<HTMLElement>(`[data-slot="${nombre}"]`);
@@ -49,16 +51,50 @@ const nombreArchivo = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '')
 async function iniciar() {
   if (!raiz) return;
   let planes: PlanMin[] = [];
+  const lista = slot(raiz, 'lista')!;
+  const sinEntregables = slot(raiz, 'sin-entregables');
+  const completo = slot(raiz, 'completo')!;
   try {
     const r = await fetch('/datos/planes.json');
     planes = (await r.json()).planes;
   } catch {
-    raiz.textContent = 'Algo no ha ido bien al cargar tus planes. Recarga la página.';
+    const msg = 'Algo no ha ido bien al cargar tus planes. Recarga la página.';
+    lista.textContent = msg;
+    if (cursos) cursos.textContent = msg;
     return;
   }
-  const lista = slot(raiz, 'lista')!;
-  const vacio = slot(raiz, 'vacio')!;
-  const completo = slot(raiz, 'completo')!;
+
+  // planes con algún paso hecho: barra de progreso + «Continuar» en el primer paso pendiente
+  const pintarCursos = () => {
+    if (!cursos) return;
+    const e = leer();
+    cursos.innerHTML = '';
+    let n = 0;
+    for (const pl of planes) {
+      const hechos = pl.pasos.filter((p) => e.progreso[pl.slug]?.[p.slug]).length;
+      if (!hechos) continue;
+      n++;
+      const total = pl.pasos.length;
+      const pct = total ? Math.round((hechos / total) * 100) : 0;
+      const sig = pl.pasos.find((p) => !e.progreso[pl.slug]?.[p.slug]);
+      const li = clonar('tpl-curso');
+      const t = slot(li, 'titulo') as HTMLAnchorElement;
+      t.textContent = pl.titulo;
+      t.href = pl.url;
+      const cont = slot(li, 'barra-cont')!;
+      cont.setAttribute('aria-valuenow', String(pct));
+      cont.setAttribute('aria-label', `Progreso de ${pl.titulo}`);
+      slot(li, 'barra')!.style.width = pct + '%';
+      slot(li, 'texto')!.textContent = sig ? `${hechos} de ${total} pasos · ${pct} % · siguiente: paso ${sig.n}` : `Completado · ${total} de ${total} pasos`;
+      const a = slot(li, 'continuar') as HTMLAnchorElement;
+      a.href = sig ? sig.url : pl.url;
+      slot(li, 'continuar-txt')!.textContent = sig ? 'Continuar' : 'Revisar el plan';
+      slot(li, 'continuar-sr')!.textContent = ` ${pl.titulo}`;
+      cursos.appendChild(li);
+    }
+    if (cursosVacio) cursosVacio.hidden = n > 0;
+    cursos.hidden = n === 0;
+  };
 
   const pintar = () => {
     const e = leer();
@@ -103,8 +139,17 @@ async function iniciar() {
           guardar((s) => { s.entregables[pl.slug][it.paso] = { ...s.entregables[pl.slug][it.paso], contenido: ta.value, fecha: new Date().toISOString() }; });
           anunciar('Cambios guardados');
         });
+        // confirmación en línea (sin confirm())
+        const conf = slot(en, 'confirmar');
+        if (!it.editable) conf?.remove();
         quitar?.addEventListener('click', () => {
-          if (!confirm(`¿Quitar «${it.titulo}» de tu plan?`)) return;
+          if (!conf) return;
+          slot(conf, 'confirmar-texto')!.textContent = `¿Quitar «${it.titulo}» de tu plan?`;
+          conf.hidden = false;
+          slot(conf, 'quitar-si')?.focus();
+        });
+        slot(en, 'quitar-no')?.addEventListener('click', () => { if (conf) conf.hidden = true; quitar?.focus(); });
+        slot(en, 'quitar-si')?.addEventListener('click', () => {
           guardar((s) => { delete s.entregables[pl.slug][it.paso]; });
           anunciar('Entregable quitado');
         });
@@ -117,10 +162,11 @@ async function iniciar() {
         docx(entradaPlanes([pl], modo, pl.titulo), `${nombreArchivo(pl.titulo)}${modo === 'ejemplo' ? '-ejemplo-libro' : ''}.docx`));
       lista.appendChild(card);
     }
-    vacio.hidden = conAlgo > 0;
+    if (sinEntregables) sinEntregables.hidden = conAlgo > 0;
     completo.hidden = conAlgo === 0;
-    const ult = slot(raiz, 'ultima-copia');
+    const ult = document.querySelector<HTMLElement>('[data-js="ultima-copia"]');
     if (ult) ult.textContent = e.ultima_copia ? new Date(e.ultima_copia).toLocaleString('es-ES') : 'nunca';
+    pintarCursos();
   };
   slot(raiz, 'descargar-completo')?.addEventListener('click', () => {
     const e = leer();

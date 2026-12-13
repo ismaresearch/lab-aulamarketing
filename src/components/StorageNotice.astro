@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 interface Props { compacto?: boolean; titulo?: string }
 const { compacto = false, titulo = 'Tus datos viven solo en este navegador' } = Astro.props;
 ---
-<section class="c-card c-privacidad" aria-label="Dónde se guardan tus datos">
+<section class="c-card c-privacidad" aria-label="Dónde se guardan tus datos" data-js="almacenamiento">
   <div class="c-privacidad__cab">
     <span class="c-privacidad__ico" aria-hidden="true"><Icon nombre="escudo" /></span>
     <div>
@@ -15,5 +15,12 @@ const { compacto = false, titulo = 'Tus datos viven solo en este navegador' } = 
   <div class="c-acciones c-privacidad__acc">
     <button type="button" class="c-btn c-btn--gris c-btn--peq" data-js="descargar-copia"><Icon nombre="descargar" />Descargar copia (.json)</button>
     <label class="c-btn c-btn--gris c-btn--peq"><Icon nombre="subir" />Cargar una copia<input type="file" accept="application/json,.json" data-js="cargar-copia" class="sr-only" /></label>
+  </div>
+  <div class="c-confirmar" data-js="cargar-confirmar" role="group" aria-label="Confirmar carga de la copia" hidden>
+    <p>Cargar una copia sustituye los datos guardados en este navegador. ¿Continuar?</p>
+    <div class="c-acciones">
+      <button type="button" class="c-btn c-btn--peq" data-js="cargar-si">Cargar la copia</button>
+      <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="cargar-no">Cancelar</button>
+    </div>
   </div>
 </section>

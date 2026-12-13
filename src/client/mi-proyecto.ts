@@ -29,10 +29,20 @@ if (form) {
     t = window.setTimeout(() => { if (estado) estado.textContent = `Guardado en este navegador · ${new Date().toLocaleTimeString('es-ES')}`; }, 300);
   });
   form.addEventListener('submit', (ev) => { ev.preventDefault(); anunciar('Tu proyecto está guardado en este navegador'); });
-  document.querySelector('[data-js="borrar-todo"]')?.addEventListener('click', () => {
-    if (!confirm('Se borrarán tu proyecto, respuestas y entregables de este navegador. ¿Seguro? (Descarga antes una copia si la necesitas.)')) return;
+  // borrado con confirmación en línea (sin confirm())
+  const btnBorrar = document.querySelector<HTMLButtonElement>('[data-js="borrar-todo"]');
+  const confBorrar = document.querySelector<HTMLElement>('[data-js="borrar-confirmar"]');
+  btnBorrar?.addEventListener('click', () => {
+    if (!confBorrar) return;
+    confBorrar.hidden = false;
+    confBorrar.querySelector<HTMLButtonElement>('[data-js="borrar-si"]')?.focus();
+  });
+  confBorrar?.querySelector('[data-js="borrar-no"]')?.addEventListener('click', () => { confBorrar.hidden = true; btnBorrar?.focus(); });
+  confBorrar?.querySelector('[data-js="borrar-si"]')?.addEventListener('click', () => {
+    confBorrar.hidden = true;
     borrarTodo();
     anunciar('Datos borrados de este navegador');
+    btnBorrar?.focus();
   });
   // el aviso de modo se muestra/oculta por CSS (data-solo-modo="ejemplo")
   pintar();
