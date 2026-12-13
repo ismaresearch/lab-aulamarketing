@@ -21,6 +21,19 @@ const urlObjetivo = (o: { id: string; planes: string[] }) => (o.planes.length ==
     <p class="c-lead">Elige un objetivo y te llevamos al plan que lo resuelve. Cada plan funciona por sí solo, sin pasos obligatorios previos.</p>
   </header>
 
+  <section class="c-card c-continuar" data-js="continuar" data-planes={JSON.stringify(continuar)} hidden aria-labelledby="cont-t">
+    <div class="c-continuar__cab">
+      <span class="c-estado" data-estado="curso">En curso</span>
+      <span class="c-overline" data-js="continuar-cap"></span>
+    </div>
+    <h2 id="cont-t" class="c-continuar__t"><span class="sr-only">Continúa donde lo dejaste: </span><span data-js="continuar-titulo"></span></h2>
+    <div class="c-continuar__prog">
+      <p class="c-meta"><span data-js="continuar-texto"></span><span class="c-continuar__pct" data-js="continuar-pct"></span></p>
+      <div class="c-progress"><span data-js="continuar-barra"></span></div>
+    </div>
+    <a class="c-btn c-btn--bloque" data-js="continuar-enlace" href="/planes/">Continuar plan <Icon nombre="flecha" /></a>
+  </section>
+
   <section aria-labelledby="obj-t" class="c-seccion">
     <div class="c-seccion__cab">
       <h2 id="obj-t" class="c-overline">Rutas rápidas</h2>
@@ -42,18 +55,6 @@ const urlObjetivo = (o: { id: string; planes: string[] }) => (o.planes.length ==
     </ul>
   </section>
 
-  <section class="c-card c-continuar" data-js="continuar" data-planes={JSON.stringify(continuar)} hidden aria-labelledby="cont-t">
-    <div class="c-continuar__cab">
-      <span class="c-estado" data-estado="curso">En curso</span>
-      <span class="c-overline" data-js="continuar-cap"></span>
-    </div>
-    <h2 id="cont-t" class="c-continuar__t"><span class="sr-only">Continúa donde lo dejaste: </span><span data-js="continuar-titulo"></span></h2>
-    <div class="c-continuar__prog">
-      <p class="c-meta"><span data-js="continuar-texto"></span><span class="c-continuar__pct" data-js="continuar-pct"></span></p>
-      <div class="c-progress"><span data-js="continuar-barra"></span></div>
-    </div>
-    <a class="c-btn c-btn--bloque" data-js="continuar-enlace" href="/planes/">Continuar plan <Icon nombre="flecha" /></a>
-  </section>
 
   <section aria-labelledby="todos-t" class="c-seccion" data-js="filtro" data-singular="plan" data-plural="planes">
     <div class="c-seccion__cab">
@@ -65,7 +66,7 @@ const urlObjetivo = (o: { id: string; planes: string[] }) => (o.planes.length ==
       <button type="button" data-valor="" aria-pressed="true"><Icon nombre="planes" />Todos</button>
       {categorias.map((c, i) => <button type="button" data-valor={c} aria-pressed="false"><Icon nombre={(['cap-1', 'cap-6', 'cap-11', 'cap-13', 'cap-15'][i] ?? 'planes') as any} />{c}</button>)}
     </div>
-    <div class="c-grid c-grid--2">{planes.map((p) => <PlanCard plan={p} nivel="h3" />)}</div>
+    <div class="c-grid c-grid--planes">{planes.map((p) => <PlanCard plan={p} nivel="h3" />)}</div>
     <p class="c-estado-vacio" data-js="vacio" hidden>No encontramos <span data-js="vacio-q"></span>. <button type="button" class="c-btn c-btn--sec c-btn--peq" data-js="limpiar">Quitar filtros</button></p>
   </section>
 
