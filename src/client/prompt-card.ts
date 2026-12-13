@@ -1,5 +1,4 @@
-// Tarjeta de prompt: relleno de variables, copiar, abrir en IA y respuesta encadenada.
-import providers from '../config/providers.json';
+// Tarjeta de prompt: relleno de variables, copiar (un único «Copiar prompt») y respuesta encadenada.
 import { leer, guardar, suscribir, anunciar } from './estado';
 
 type Seg = { t: 'txt'; v: string } | { t: 'var'; id: string; raw: string };
@@ -68,21 +67,12 @@ function seleccionar(el: HTMLElement) {
   s?.addRange(r);
 }
 
-function urlProveedor(p: any, texto: string): { url: string; prellenado: boolean } {
-  if (p.prellenado && p.parametro) {
-    const enc = encodeURIComponent(texto);
-    if (texto.length <= p.max_caracteres) return { url: `${p.url}?${p.parametro}=${enc}`, prellenado: true };
-  }
-  return { url: p.url, prellenado: false };
-}
-
 function iniciarTarjeta(card: HTMLElement) {
   const d: Datos = JSON.parse(card.querySelector('script[data-js="prompt-data"]')!.textContent || '{}');
   const body = card.querySelector<HTMLElement>('[data-js="prompt-body"]')!;
   const faltanEl = card.querySelector<HTMLElement>('[data-js="faltan"]')!;
   const confirmar = card.querySelector<HTMLElement>('[data-js="confirmar"]')!;
   const btnCopiar = card.querySelector<HTMLButtonElement>('[data-js="copiar"]')!;
-  const abrir = [...card.querySelectorAll<HTMLAnchorElement>('[data-js="abrir"]')];
   const resp = card.querySelector<HTMLTextAreaElement>('[data-js="respuesta"]');
   const detVars = card.querySelector<HTMLDetailsElement>('[data-js="detalles-variables"]');
 
@@ -96,7 +86,7 @@ function iniciarTarjeta(card: HTMLElement) {
       span.dataset.estado = val ? 'llena' : 'vacia';
       span.title = val ? `${m?.etiqueta}` : `Falta: ${m?.etiqueta}`;
     });
-    const { texto, faltan } = componer(d);
+    const { faltan } = componer(d);
     faltanEl.dataset.estado = faltan.length ? 'faltan' : 'listo'; // P6: estilo del aviso dentro del bloque terminal
     if (faltan.length) {
       faltanEl.hidden = false;
@@ -109,10 +99,6 @@ function iniciarTarjeta(card: HTMLElement) {
     } else {
       faltanEl.hidden = !d.variables.length ? true : false;
       faltanEl.textContent = d.variables.length ? (e.modo === 'ejemplo' ? 'Listo para usar con los datos del ejemplo del libro.' : 'Listo para usar con los datos de Mi proyecto.') : '';
-    }
-    for (const a of abrir) {
-      const p = providers.proveedores.find((x) => x.id === a.dataset.proveedor);
-      if (p) a.href = urlProveedor(p, texto).url;
     }
     // inputs de variables
     card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-js="var-input"]').forEach((inp) => {
@@ -176,17 +162,6 @@ function iniciarTarjeta(card: HTMLElement) {
     const inp = primera && card.querySelector<HTMLElement>(`[data-js="var-input"][data-var="${CSS.escape(primera.id)}"]`);
     (inp as HTMLElement | null)?.focus();
   });
-
-  for (const a of abrir) {
-    a.addEventListener('click', () => {
-      // SIEMPRE copiar primero; la navegación (target=_blank) continúa a continuación.
-      const { texto } = componer(d);
-      const p = providers.proveedores.find((x) => x.id === a.dataset.proveedor);
-      const pre = p ? urlProveedor(p, texto).prellenado : false;
-      hacerCopia(texto, false);
-      anunciar(`Abriendo ${p?.nombre ?? 'la IA'} en una pestaña nueva… El prompt ya está en tu portapapeles${pre ? '' : ': pégalo con Ctrl/⌘+V'}.`);
-    });
-  }
 
   card.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-js="var-input"]').forEach((inp) => {
     inp.addEventListener('input', () => {
