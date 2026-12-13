@@ -49,7 +49,7 @@ function pintar() {
     const sig = pasos.find((p) => !hechosDe(e, plan)[p.s]);
     const txt = a.querySelector<HTMLElement>('[data-js="cta-txt"]');
     if (h === 0) { if (txt) txt.textContent = a.dataset.textoInicio || 'Empezar el plan'; if (pasos[0]) a.href = pasos[0].u; }
-    else if (sig) { if (txt) txt.textContent = `Continuar (paso ${sig.n ?? pasos.indexOf(sig) + 1})`; a.href = sig.u; }
+    else if (sig) { if (txt) txt.textContent = `Continuar en el paso ${sig.n ?? pasos.indexOf(sig) + 1}`; a.href = sig.u; }
     else { if (txt) txt.textContent = 'Revisar el plan'; a.href = a.dataset.portada || a.href; }
     a.dataset.estado = h === 0 ? 'sin' : sig ? 'curso' : 'hecho';
   });
