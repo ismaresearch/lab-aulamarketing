@@ -7,6 +7,7 @@
   "storage_key": "lab-aulamarketing:v1",
   "web_principal": "https://aulamarketing.digital",
   "videoteca_url": "https://aulamarketing.digital",
+  "api_url": "https://api.aulamarketing.digital/v1",
   "libro": {
     "titulo": "Desde cero hasta el éxito. Plan de Marketing Digital: Guía práctica con asistencia IA",
     "editorial": "Dykinson",
