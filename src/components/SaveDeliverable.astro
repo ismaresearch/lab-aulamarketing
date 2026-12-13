@@ -1,14 +1,15 @@
 ---
 import Icon from './Icon.astro';
-interface Props { plan: string; planTitulo: string; paso: string; titulo: string; prompts: string[]; n?: number }
-const { plan, planTitulo, paso, titulo, prompts, n } = Astro.props;
+interface Props { plan: string; planTitulo: string; paso: string; titulo: string; prompts: string[]; n?: number; nivel?: 'h2' | 'h3' }
+const { plan, planTitulo, paso, titulo, prompts, n, nivel = 'h2' } = Astro.props;
+const Tag = nivel;
 const id = `entregable-${plan}-${paso}`;
 ---
 <section class="c-card c-guardar" data-js="entregable" data-plan={plan} data-paso={paso} data-titulo={titulo} data-prompts={JSON.stringify(prompts)} aria-labelledby={`${id}-t`}>
   <div class="c-guardar__cab">
     <div>
-      <h2 id={`${id}-t`} class="c-guardar__t"><Icon nombre="check-circulo" />Guarda tu resultado en {planTitulo}</h2>
-      <p class="c-meta">Pega aquí lo que te devolvió la IA para consolidarlo en tu plan (se exporta a Word desde Mis planes).</p>
+      <Tag id={`${id}-t`} class="c-guardar__t"><Icon nombre="check-circulo" />Guarda tu resultado en {planTitulo}</Tag>
+      <p class="c-meta">Pega aquí lo que te devolvió la IA para consolidarlo en tu plan (se exporta a Word desde Mi progreso).</p>
     </div>
     {n && <span class="c-chip c-chip--mono">Entregable · paso {n}</span>}
   </div>
