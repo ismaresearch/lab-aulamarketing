@@ -34,6 +34,10 @@ function iniciarBuscador() {
   form.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && form.dataset.abierto === 'true') { poner(false); btn.focus(); }
   });
+  document.addEventListener('click', (ev) => {
+    const t = ev.target as Node;
+    if (form.dataset.abierto === 'true' && !form.contains(t) && !btn.contains(t)) poner(false);
+  });
 }
 
 iniciarMas();
