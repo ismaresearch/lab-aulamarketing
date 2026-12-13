@@ -1,10 +1,10 @@
 // Markdown mínimo y SEGURO para las respuestas del tutor.
 // No usa innerHTML: todo el texto entra con createTextNode, así que cualquier HTML del modelo se ve como texto.
 // Bloques: párrafos (saltos de línea → <br>), listas con viñeta y numeradas, títulos (#) como párrafo en negrita,
-// bloques de código ``` como <pre><code>. En línea: **negrita** / __negrita__, *cursiva*, `código`,
+// bloques de código ``` como <pre><code>. En línea: **negrita**, *cursiva*, `código`,
 // [texto](url) solo si la url es http/https (target="_blank", rel="noopener noreferrer"); si no, queda el texto.
 
-const INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*(?=\S)([\s\S]*?\S)\*\*|__(?=\S)([\s\S]*?\S)__|\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|\*(?=[^\s*])([^*\n]*?[^\s*])\*/g;
+const INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*(?=\S)([\s\S]*?\S)\*\*|\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|\*(?=[^\s*])([^*\n]*?[^\s*])\*/g;
 
 function urlSegura(u: string): string | null {
   try {
@@ -25,25 +25,25 @@ function enLinea(texto: string, destino: Node) {
     if (m[1] !== undefined) {
       nodo = document.createElement('code');
       nodo.textContent = m[2].replace(/^ (.*) $/, '$1');
-    } else if (m[3] !== undefined || m[4] !== undefined) {
+    } else if (m[3] !== undefined) {
       nodo = document.createElement('strong');
-      enLinea(m[3] ?? m[4], nodo);
-    } else if (m[5] !== undefined) {
-      const href = urlSegura(m[6]);
+      enLinea(m[3], nodo);
+    } else if (m[4] !== undefined) {
+      const href = urlSegura(m[5]);
       if (href) {
         const a = document.createElement('a');
         a.setAttribute('href', href);
         a.setAttribute('target', '_blank');
         a.setAttribute('rel', 'noopener noreferrer');
-        enLinea(m[5], a);
+        enLinea(m[4], a);
         nodo = a;
       } else {
         nodo = document.createElement('span');
-        enLinea(m[5], nodo);
+        enLinea(m[4], nodo);
       }
     } else {
       nodo = document.createElement('em');
-      enLinea(m[7], nodo);
+      enLinea(m[6], nodo);
     }
     partes.push({ i: m.index, f: m.index + m[0].length, nodo });
   }

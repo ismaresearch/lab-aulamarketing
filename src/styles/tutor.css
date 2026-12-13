@@ -134,6 +134,8 @@ dialog.c-tutor::backdrop { background: var(--scrim, rgba(31, 27, 22, .45)); }
 .c-cuenta__confirmar { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-error-tint); border: 1px solid var(--color-error); }
 .c-cuenta__confirmar[hidden] { display: none; }
 .c-cuenta__confirmar p { font: var(--text-callout); color: var(--color-text-primary); }
+.c-cuenta__confirmar .c-btn--peligro, .c-cuenta__confirmar .c-btn--peligro:hover { background: var(--color-error); color: var(--color-surface); }
+.c-cuenta__confirmar .c-btn--peligro:hover { box-shadow: inset 0 0 0 2px var(--color-text-primary); }
 
 /* ============ 6 · página /entrar/ ============ */
 .c-entrar-pagina { max-width: 560px; margin: 0 auto; padding: var(--space-4) 0 var(--space-8); }
