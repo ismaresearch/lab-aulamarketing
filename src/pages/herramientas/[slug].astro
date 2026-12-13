@@ -21,7 +21,7 @@ const usosUnicos = [...new Map(h.usos.map((u) => [u.url, u])).values()];
 const mono = h.nombre.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').slice(0, 2).toUpperCase() || '·';
 const n = (u: { url: string }) => (u.url.match(/\/(\d+)-[^/]+\/$/) || [])[1];
 ---
-<Layout titulo={h.nombre} ancho descripcion={desc} migas={migas} jsonLd={ld}>
+<Layout titulo={h.nombre} descripcion={desc} migas={migas} jsonLd={ld}>
   <a class="c-volver" href="/herramientas/"><Icon nombre="atras" />Volver al directorio de herramientas</a>
   <div class="l-dos">
     <div class="l-dos__main">

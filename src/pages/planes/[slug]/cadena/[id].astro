@@ -12,8 +12,7 @@ const { plan, cadena } = Astro.props as { plan: Plan; cadena: Cadena };
 const prompts = cadena.nodos.map((n) => (n.prompt ? getPrompt(n.prompt) : null)).filter(Boolean);
 const migas = [{ nombre: 'Planes', url: '/planes/' }, { nombre: plan.titulo, url: plan.url }, { nombre: cadena.titulo }];
 ---
-<Layout titulo={`${cadena.titulo} · ${plan.titulo}`} ancho descripcion={`Cadena de ${cadena.nodos.length} pasos del ${plan.titulo}: la respuesta de cada prompt alimenta al siguiente.`} migas={migas}
-  esquema={{ titulo: plan.titulo, url: plan.url, plan: plan.slug, pasos: plan.pasos.map((p) => ({ n: p.n, titulo: p.titulo, url: p.url, slug: p.slug })) }}>
+<Layout titulo={`${cadena.titulo} · ${plan.titulo}`} descripcion={`Cadena de ${cadena.nodos.length} pasos del ${plan.titulo}: la respuesta de cada prompt alimenta al siguiente.`} migas={migas}>
   <a class="c-volver" href={plan.url}><Icon nombre="atras" />Volver a {plan.titulo}</a>
   <header class="c-cabecera c-cabecera--simple">
     <div>
@@ -32,7 +31,7 @@ const migas = [{ nombre: 'Planes', url: '/planes/' }, { nombre: plan.titulo, url
       </section>
       <section aria-labelledby="rec-t" class="c-seccion"><h2 id="rec-t" class="c-titulo-2">Recorrido</h2><ChainTimeline cadena={cadena} /></section>
     </div>
-    <div class="l-dos__aside l-dos__aside--ancho">
+    <div class="l-dos__aside">
       <section aria-labelledby="pr-t">
         <h2 id="pr-t" class="c-titulo-2">Prompts de la cadena</h2>
         <p class="c-meta">Ejecuta cada prompt en tu IA, pega la respuesta en «Pega aquí la respuesta de la IA» y el siguiente prompt la usará automáticamente.</p>
