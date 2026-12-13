@@ -123,6 +123,7 @@ html:not(.js) .c-topbar__buscar { display: flex; grid-area: buscar; order: 99; f
 /* Tutor y cuenta (ganchos del módulo del tutor) */
 .c-tutor-btn { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: 40px; padding: 0 var(--space-4) 0 14px; border-radius: var(--radius-pill); border: 0; background: var(--color-primary-tint); color: var(--color-on-primary-tint); font: 600 .9375rem/1 var(--font-sans); cursor: pointer; }
 .c-tutor-btn:hover { box-shadow: inset 0 0 0 1.5px var(--color-primary); }
+html:not(.js) .c-tutor-btn { display: none; } /* el tutor necesita JS */
 .c-tutor-btn__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); flex: none; }
 .c-cuenta-btn { display: inline-flex; align-items: center; flex: none; height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); color: var(--color-text-primary); text-decoration: none; font: 600 .9375rem/1 var(--font-sans); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 .c-cuenta-btn:hover { background: var(--color-surface-high); text-decoration: none; }
