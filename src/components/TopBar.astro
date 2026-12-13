@@ -11,5 +11,9 @@ import Icon from './Icon.astro';
     <Icon nombre="buscar" />
     <input id="buscar-global" type="search" name="q" placeholder="Buscar en los prompts del libro…" autocomplete="off" />
   </form>
-  <a class="c-avatar" href="/mi-proyecto/" aria-label="Mi proyecto: datos, modo y copias" title="Mi proyecto"><Icon nombre="persona" /></a>
+  <div class="c-topbar__acc">
+    <button type="button" class="c-topbar__tutor" data-js="tutor-abrir"><span class="c-tutor__punto" aria-hidden="true"></span>Tutor</button>
+    <a class="c-topbar__cuenta" data-js="cuenta-enlace" href="/mis-planes/#cuenta">Entrar</a>
+    <a class="c-avatar" href="/mi-proyecto/" aria-label="Mi proyecto: datos, modo y copias" title="Mi proyecto"><Icon nombre="persona" /></a>
+  </div>
 </header>

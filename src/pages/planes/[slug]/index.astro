@@ -24,7 +24,7 @@ const pasosCta = plan.pasos.map((p) => ({ s: p.slug, u: p.url, n: p.n }));
 const herr = [...new Map(plan.pasos.flatMap((p) => p.herramientas).filter((h) => h.slug).map((h) => [h.slug, h])).values()];
 const repaso = getRepaso(plan.capitulo);
 ---
-<Layout titulo={plan.titulo} ancho descripcion={desc} jsonLd={ld} esquema={esquema} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Planes', url: '/planes/' }, { nombre: plan.titulo }]}>
+<Layout titulo={plan.titulo} ancho descripcion={desc} jsonLd={ld} esquema={esquema} contextoTutor={{ plan: plan.slug, planTitulo: plan.titulo }} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Planes', url: '/planes/' }, { nombre: plan.titulo }]}>
   <header class="c-card c-portada">
     <div class="c-portada__main">
       <nav class="c-breadcrumbs" aria-label="Migas de pan"><ol><li><a href="/planes/">Planes</a></li><li><span>Capítulo {pad2(plan.capitulo)} · {plan.categoria}</span></li><li><span aria-current="page">{plan.titulo}</span></li></ol></nav>

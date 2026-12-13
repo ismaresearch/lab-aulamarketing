@@ -35,6 +35,7 @@ const varsProyecto = [...new Map(paso.prompts.flatMap((p) => variablesDe(p)).fil
 const ejemploEnMain = paso.es_ejemplo;
 ---
 <Layout titulo={`${paso.titulo} · ${plan.titulo}`} ancho descripcion={desc} jsonLd={ld} esquema={esquema} tipoOg="article"
+  contextoTutor={{ plan: plan.slug, planTitulo: plan.titulo, paso: paso.id_seccion, pasoN: paso.n, pasoTitulo: paso.titulo }}
   migas={[{ nombre: 'Planes', url: '/planes/' }, { nombre: plan.titulo, url: plan.url }, { nombre: `Paso ${paso.n} de ${plan.pasos.length}` }]}>
   <div class="l-dos">
     <div class="l-dos__main">

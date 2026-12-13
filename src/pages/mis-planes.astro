@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import StorageNotice from '../components/StorageNotice.astro';
 import Icon from '../components/Icon.astro';
+import CuentaPanel from '../components/CuentaPanel.astro';
 import { getVariables } from '../lib/datos';
 const esenciales = getVariables().filter((v) => v.ambito === 'proyecto' && v.obligatoria).map((v) => v.id);
 ---
@@ -59,6 +60,12 @@ const esenciales = getVariables().filter((v) => v.ambito === 'proyecto' && v.obl
     </div>
     <p class="c-aviso-local c-mis-pie"><span class="c-dot c-dot--ok" aria-hidden="true"></span>Guardado en este navegador · Última copia descargada: <span data-slot="ultima-copia">nunca</span></p>
   </div>
+
+  <section id="cuenta" class="c-card" data-js="cuenta-panel" aria-labelledby="cuenta-t">
+    <h2 id="cuenta-t" class="c-titulo-2" style="margin-top:0">Tu cuenta</h2>
+    <CuentaPanel />
+  </section>
+  <p class="c-aviso-local" data-js="pie-local">Guardado solo en este navegador. Entra con tu correo para guardarlo en tu cuenta.</p>
 
   <template id="tpl-plan">
     <article class="c-card c-expediente">

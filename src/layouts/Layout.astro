@@ -7,6 +7,7 @@ import TopBar from '../components/TopBar.astro';
 import TabBar from '../components/TabBar.astro';
 import SideNav from '../components/SideNav.astro';
 import JsonLd from '../components/JsonLd.astro';
+import TutorPanel from '../components/TutorPanel.astro';
 import { abs, recortar, breadcrumbLd, ORG } from '../lib/seo';
 import type { Esquema } from '../components/NavItems';
 
@@ -20,8 +21,10 @@ interface Props {
   clase?: string;
   noindex?: boolean;
   tipoOg?: string;
+  /** Contexto del tutor (páginas de plan y de paso): se pinta como data-tutor-* en <body>. paso = id_seccion. */
+  contextoTutor?: { plan: string; planTitulo: string; paso?: string; pasoN?: number; pasoTitulo?: string };
 }
-const { titulo, descripcion, jsonLd = [], migas, esquema = null, ancho = false, noindex = false, tipoOg = 'website', clase } = Astro.props;
+const { titulo, descripcion, jsonLd = [], migas, esquema = null, ancho = false, noindex = false, tipoOg = 'website', clase, contextoTutor } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = abs(path);
 const desc = recortar(descripcion || site.descripcion);
@@ -57,7 +60,7 @@ const claveModo = site.storage_key;
     </script>
     {ld.map((d) => <JsonLd datos={d} />)}
   </head>
-  <body>
+  <body data-tutor-plan={contextoTutor?.plan} data-tutor-plan-titulo={contextoTutor?.planTitulo} data-tutor-paso={contextoTutor?.paso} data-tutor-paso-n={contextoTutor?.pasoN} data-tutor-paso-titulo={contextoTutor?.pasoTitulo}>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <div class="l-app">
       <SideNav esquema={esquema} />
@@ -74,8 +77,9 @@ const claveModo = site.storage_key;
       </div>
     </div>
     <TabBar />
+    <TutorPanel />
     <div id="anuncios" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="toast" class="c-toast" hidden aria-hidden="true"></div>
-    <script>import '../client/app'; import '../client/piel';</script>
+    <script>import '../client/app'; import '../client/piel'; import '../client/tutor'; import '../client/cuenta';</script>
   </body>
 </html>
