@@ -3,7 +3,6 @@ import Layout from '../../../layouts/Layout.astro';
 import PrereqBox from '../../../components/PrereqBox.astro';
 import Pendiente from '../../../components/Pendiente.astro';
 import Icon from '../../../components/Icon.astro';
-import GuiaSwitch from '../../../components/GuiaSwitch.astro';
 import { getPlanes, getRepaso, getPrompt, type Plan } from '../../../lib/datos';
 import { pad2 } from '../../../lib/texto';
 import { abs, LIBRO, ORG } from '../../../lib/seo';
@@ -37,7 +36,6 @@ const repaso = getRepaso(plan.capitulo);
     </div>
     <div class="c-portada__pie">
       {plan.pasos[0] && <a class="c-btn" href={plan.pasos[0].url} data-js="cta-plan" data-plan={plan.slug} data-portada={plan.url} data-pasos={JSON.stringify(pasosCta)}><span data-js="cta-txt">Empezar el plan</span><Icon nombre="flecha" /></a>}
-      <GuiaSwitch />
     </div>
   </header>
 
@@ -151,6 +149,4 @@ const repaso = getRepaso(plan.capitulo);
       {plan.autoria && <p class="c-meta">Autoría del capítulo: {plan.autoria}</p>}
     </div>
   </details>
-  <script is:inline>(function () { var d = document.getElementById('sobre-este-plan'); if (d && document.documentElement.dataset.guia === 'guiado' && !(location.hash && d.querySelector(location.hash.replace(/[^#\w-]/g, '')))) d.open = false; })();</script>
-  <script>import '../../../client/guia';</script>
 </Layout>

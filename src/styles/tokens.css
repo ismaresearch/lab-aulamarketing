@@ -110,6 +110,7 @@
   --aside-width: 344px;
   --content-max: 760px;
   --touch-min: 44px;
+  --tutor-burbuja: 56px;  /* botón flotante del tutor */
 
   /* --- movimiento --- */
   --ease-standard: cubic-bezier(.2, .8, .2, 1);
@@ -126,45 +127,45 @@
   }
 }
 
-/* --- modo oscuro (preferencia del sistema o data-tema="oscuro") --- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) {
-    --color-background: #15120E;
-    --color-surface: #1E1A15;
-    --color-surface-muted: #26211B;
-    --color-text-primary: #EDE1D4;
-    --color-text-secondary: #D2C4B4;
-    --color-text-tertiary: #A89A8A;
-    --color-border-strong: #8A7E70;
-    --color-border-subtle: #3A332B;
-    --color-primary: #FFB95C;
-    --color-on-primary: #462A00;
-    --color-primary-tint: #3D2A0F;
-    --color-book: #F2A272;
-    --color-on-book: #2A1206;
-    --color-book-tint: #3A2218;
-    --color-success: #5FD39A;
-    --color-success-tint: #0F2E1F;
-    --color-error: #FF8A80;
-    --color-error-tint: #3A1714;
-    --color-variable-empty-text: #FFC56B;
-    --color-variable-empty-bg: #3A2A0E;
-    --color-variable-filled-text: #7EE2AE;
-    --color-variable-filled-bg: #0F2E1F;
-    --color-progress-track: #3A332B;
-    --color-primary-strong: #FFD08F;
-    --color-surface-sunken: #26211B;
-    --color-surface-high: #302A22;
-    --color-book-strong: #F2A272;
-    --color-nav-active-bg: #3D2A0F;
-    --color-nav-active-text: #FFDDB0;
-    --color-on-primary-tint: #FFDDB0;
-    --color-highlight: #3A3214;
-    --scrim: rgba(0, 0, 0, .55);
-    --glass-bg: rgba(30, 26, 21, 0.88);
-    --glass-border: rgba(255, 255, 255, 0.10);
-    --shadow-card: none;
-  }
+/* --- paleta oscura: NO SE USA ---
+ * El sitio es siempre claro (decisión del 14 dic, opción A): ya no sigue a prefers-color-scheme.
+ * Se conserva la paleta bajo un selector que ninguna página aplica (data-tema="oscuro") por si se recupera. */
+:root[data-tema="oscuro"] {
+  --color-background: #15120E;
+  --color-surface: #1E1A15;
+  --color-surface-muted: #26211B;
+  --color-text-primary: #EDE1D4;
+  --color-text-secondary: #D2C4B4;
+  --color-text-tertiary: #A89A8A;
+  --color-border-strong: #8A7E70;
+  --color-border-subtle: #3A332B;
+  --color-primary: #FFB95C;
+  --color-on-primary: #462A00;
+  --color-primary-tint: #3D2A0F;
+  --color-book: #F2A272;
+  --color-on-book: #2A1206;
+  --color-book-tint: #3A2218;
+  --color-success: #5FD39A;
+  --color-success-tint: #0F2E1F;
+  --color-error: #FF8A80;
+  --color-error-tint: #3A1714;
+  --color-variable-empty-text: #FFC56B;
+  --color-variable-empty-bg: #3A2A0E;
+  --color-variable-filled-text: #7EE2AE;
+  --color-variable-filled-bg: #0F2E1F;
+  --color-progress-track: #3A332B;
+  --color-primary-strong: #FFD08F;
+  --color-surface-sunken: #26211B;
+  --color-surface-high: #302A22;
+  --color-book-strong: #F2A272;
+  --color-nav-active-bg: #3D2A0F;
+  --color-nav-active-text: #FFDDB0;
+  --color-on-primary-tint: #FFDDB0;
+  --color-highlight: #3A3214;
+  --scrim: rgba(0, 0, 0, .55);
+  --glass-bg: rgba(30, 26, 21, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --shadow-card: none;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

@@ -97,19 +97,24 @@ function pintarProgreso() {
   }
 }
 
+// «Marcar paso como completado» refleja siempre el estado guardado (también si cambia por otra vía, p. ej. al guardar
+// un entregable): completado → «Completado ✓» + acción secundaria «Marcar como pendiente»; pendiente → «Marcar paso como completado».
 function iniciarMarcarPaso() {
   document.querySelectorAll<HTMLButtonElement>('[data-js="marcar-paso"]').forEach((b) => {
     const { plan, paso } = b.dataset as { plan: string; paso: string };
+    const caja = b.closest<HTMLElement>('[data-js="completar"]');
+    const estado = caja?.querySelector<HTMLElement>('[data-js="completar-estado"]') ?? null;
     const pintar = () => {
       const hecho = !!leer().progreso[plan]?.[paso];
-      b.setAttribute('aria-pressed', String(hecho));
-      b.textContent = hecho ? '✓ Paso completado' : 'Marcar paso como completado';
+      b.textContent = hecho ? 'Marcar como pendiente' : 'Marcar paso como completado';
+      if (estado) estado.hidden = !hecho;
+      if (caja) caja.dataset.hecho = String(hecho);
     };
     pintar();
+    suscribir(pintar);
     b.addEventListener('click', () => {
       const hecho = !leer().progreso[plan]?.[paso];
       guardar((e) => ((e.progreso[plan] ||= {})[paso] = hecho));
-      pintar();
       anunciar(hecho ? 'Paso marcado como completado' : 'Paso marcado como pendiente');
     });
   });

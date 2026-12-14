@@ -21,7 +21,8 @@ Estilos: `src/styles/tutor.css` (solo tokens; `--scrim`, `--color-on-primary-tin
 
 ## Ganchos que usa
 
-- `[data-js="tutor-abrir"]` (botón Tutor) y `[data-js="cuenta-enlace"]` (pasa de «Entrar» a «Mi cuenta»).
+- `[data-js="tutor-abrir"]` (botón Tutor de la barra y burbuja flotante `.c-burbuja` de `TutorPanel.astro`) y
+  `[data-js="cuenta-enlace"]` (pasa de «Entrar» a «Mi cuenta»).
 - `<body data-tutor-plan data-tutor-plan-titulo data-tutor-paso data-tutor-paso-n data-tutor-paso-titulo>` vía la prop
   `contextoTutor` de `Layout` (`paso` = `id_seccion`). Sin `data-tutor-plan`, la hoja ofrece un `<select>` con los 14 planes.
 - `/mis-planes/`: `<section id="cuenta" data-js="cuenta-panel">` con `<CuentaPanel />` dentro y `[data-js="pie-local"]` (se oculta con sesión).

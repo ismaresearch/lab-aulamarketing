@@ -1,5 +1,6 @@
 // Contenido de la hoja del tutor (se carga al abrirla por primera vez desde tutor.ts).
-// Vistas: «cargando» · «entrar» (sin sesión) · «consentir» (sesión sin consentimiento) · «chat».
+// Vistas: «cargando» · «entrar» (sin sesión) · «consentir» (sesión sin consentimiento) · «chat»
+//         · «error» (no se ha podido comprobar la sesión: aviso con «Reintentar»).
 // Hilos: un conversacion_id por clave «plan|id_seccion» (o «plan|» sin paso) en lab-aulamarketing:tutor.
 // Contrato: POST /tutor/mensaje {plan (slug), paso? (id_seccion), conversacion_id?, mensaje} · GET /tutor/conversacion/{id}.
 import { api, comoError, haySesion, alumnoGuardado, leerLocal, escribirLocal, CLAVE_TUTOR, EVENTO_CUENTA, MENSAJES, type Alumno, refrescarAlumno } from './api';
@@ -8,7 +9,7 @@ import { renderizarMarkdown } from './markdown';
 import { nubeActiva } from './nube';
 import { leer } from './estado';
 
-type Vista = 'cargando' | 'entrar' | 'consentir' | 'chat';
+type Vista = 'cargando' | 'entrar' | 'consentir' | 'chat' | 'error';
 interface Contexto { plan: string | null; planTitulo: string; paso: string | null; pasoN: string | null; pasoTitulo: string | null }
 interface Eleccion { plan: string; paso: string | null; titulo: string }
 interface DatosTutor { de: number | null; hilos: Record<string, number>; uso?: { fecha: string; n: number } }
@@ -66,7 +67,12 @@ function enfocar(el: HTMLElement | null | undefined) {
   if (el && escritorio()) el.focus();
 }
 
-async function decidir(msg: string | null = null) {
+/** ¿Tiene forma de `alumno`? (una respuesta vacía o inesperada de /auth/yo no debe dejar la hoja en «Cargando…»). */
+function esAlumno(x: unknown): x is Alumno {
+  return !!x && typeof x === 'object' && typeof (x as Alumno).email === 'string' && typeof (x as Alumno).consentimiento_rgpd === 'boolean';
+}
+
+async function decidir(msg: string | null = null, forzar = false) {
   aviso(msg);
   pintarChip();
   if (!haySesion()) {
@@ -74,18 +80,23 @@ async function decidir(msg: string | null = null) {
     enfocar(dlg.querySelector<HTMLInputElement>('[data-tutor-vista="entrar"] input[type="email"]'));
     return;
   }
-  let a: Alumno | null = alumnoGuardado();
+  const guardado = alumnoGuardado();
+  let a: Alumno | null = esAlumno(guardado) ? guardado : null;
   if (!a) vista('cargando');
   try {
     // Se comprueba con el servidor (una vez por carga o cada 10 min) por si el consentimiento cambió en otro sitio.
-    a = (await refrescarAlumno()) ?? null;
-  } catch (e) {
-    if (!a) {
-      aviso(comoError(e).message);
-      return;
-    }
+    const r = await refrescarAlumno(forzar);
+    if (esAlumno(r)) a = r;
+  } catch {
+    // Red o servidor caídos: si hay copia válida del alumno se sigue con ella; si no, aviso con «Reintentar».
   }
-  if (!a) return; // con 401 el aviso de cuenta vuelve a pintar la hoja
+  if (!haySesion()) return; // con 401 el aviso de cuenta ya ha vuelto a pintar la hoja («entrar»)
+  if (!a) {
+    // null sin 401, forma inesperada o fallo de red sin copia local: no se queda en «Cargando…».
+    vista('error');
+    $('tutor-reintentar').focus();
+    return;
+  }
   if (!a.consentimiento_rgpd) {
     $('tutor-email').textContent = a.email;
     vista('consentir');
@@ -324,6 +335,11 @@ function iniciar() {
   dlg.querySelectorAll<HTMLButtonElement>('[data-atajo]').forEach((b) =>
     b.addEventListener('click', () => void enviar(b.textContent || '', b.dataset.atajo === 'revisa')),
   );
+  $('tutor-reintentar').addEventListener('click', () => {
+    // El botón se oculta mientras se comprueba: el foco pasa a «Cerrar» (dentro de la hoja) para no perderse.
+    dlg.querySelector<HTMLElement>('[data-js="tutor-cerrar"]')?.focus();
+    void decidir(null, true);
+  });
   $<HTMLSelectElement>('tutor-plan').addEventListener('change', () => {
     aviso(null);
     void prepararChat();

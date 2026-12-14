@@ -24,7 +24,9 @@ document.querySelectorAll<HTMLElement>('[data-js="entregable"]').forEach((box) =
   box.querySelector('[data-js="entregable-guardar"]')?.addEventListener('click', salvar);
   box.querySelector('[data-js="entregable-respuestas"]')?.addEventListener('click', () => {
     const r = leer().respuestas;
-    const textos = prompts.map((id) => r[id]?.texto?.trim()).filter(Boolean);
+    // respuesta guardada del prompt o, si aún no se ha guardado (se guarda con un pequeño retardo), la que esté escrita en su tarjeta
+    const escrita = (id: string) => document.querySelector<HTMLTextAreaElement>(`#prompt-${CSS.escape(id)} [data-js="respuesta"]`)?.value.trim();
+    const textos = prompts.map((id) => r[id]?.texto?.trim() || escrita(id)).filter(Boolean);
     if (!textos.length) { anunciar('Todavía no has pegado respuestas en los prompts de este paso.'); return; }
     ta.value = [ta.value.trim(), ...textos].filter(Boolean).join('\n\n');
     ta.focus();

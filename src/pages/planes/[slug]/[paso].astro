@@ -9,9 +9,8 @@ import ToolCard from '../../../components/ToolCard.astro';
 import SaveDeliverable from '../../../components/SaveDeliverable.astro';
 import Pendiente from '../../../components/Pendiente.astro';
 import Icon from '../../../components/Icon.astro';
-import GuiaSwitch from '../../../components/GuiaSwitch.astro';
 import RailPasos from '../../../components/RailPasos.astro';
-import { getPlanes, variablesDe, type Plan, type Paso } from '../../../lib/datos';
+import { getPlanes, getPrompt, variablesDe, type Plan, type Paso } from '../../../lib/datos';
 import { pad2 } from '../../../lib/texto';
 import { abs, LIBRO, recortar } from '../../../lib/seo';
 export function getStaticPaths() {
@@ -35,10 +34,19 @@ const cadenasDelPaso = plan.cadenas.filter((c) => c.nodos.some((n) => paso.promp
 // variables de proyecto que usan los prompts de este paso (columna «Tu proyecto»)
 const varsProyecto = [...new Map(paso.prompts.flatMap((p) => variablesDe(p)).filter((v) => v.ambito === 'proyecto').map((v) => [v.id, v])).values()];
 const ejemploAbierto = paso.es_ejemplo;
-// ¿tiene la fase 2 algo propio? (prompts, ejemplo del libro o herramientas)
 const hayEjemplo = paso.entregables.length > 0 || paso.salidas_libro.length > 0 || paso.figuras.length > 0;
-const hayTarea = paso.prompts.length > 0 || hayEjemplo || paso.herramientas.length > 0;
+// prompts que se pueden copiar en este paso (los descritos en el libro cuentan por su propuesta copiable, si la hay)
+const idsCopiables = paso.prompts.flatMap((p) => (p.copiable ? [p.id] : p.propuesta && getPrompt(p.propuesta) ? [p.propuesta] : []));
+// Fases según el contenido real del paso:
+// · «¿Qué puedo hacer?» solo si hay algo que hacer (prompts, variables de proyecto, ejemplo del libro, cadenas o herramientas);
+// · en «Guardar en mi proyecto», la caja de entregable solo si hay prompts copiables o algún entregable del libro en este paso;
+//   «Marcar paso como completado» siempre. La numeración visible se recalcula; los id (#fase-1/2/3) se mantienen por tipo.
+const hayHacer = paso.prompts.length > 0 || varsProyecto.length > 0 || hayEjemplo || cadenasDelPaso.length > 0 || paso.herramientas.length > 0;
+// La caja también cuando el libro muestra el resultado de este paso («Así quedó…»): ahí el alumno produce algo (p. ej. nombre, eslogan, tono).
+const hayCaja = idsCopiables.length > 0 || hayEjemplo;
 const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proyecto'];
+const nHacer = 2;
+const nGuardar = hayHacer ? 3 : 2;
 ---
 <Layout titulo={`${paso.titulo} · ${plan.titulo}`} descripcion={desc} jsonLd={ld} tipoOg="article"
   contextoTutor={{ plan: plan.slug, planTitulo: plan.titulo, paso: paso.id_seccion, pasoN: paso.n, pasoTitulo: paso.titulo }}
@@ -47,26 +55,25 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
     <div class="c-paso-cab__fila">
       <nav class="c-breadcrumbs" aria-label="Migas de pan"><ol><li><a href="/planes/">Planes</a></li><li><a href={plan.url}>{plan.titulo}</a> <span class="c-breadcrumbs__cap">(cap. {pad2(plan.capitulo)})</span></li><li aria-current="page" class="c-breadcrumbs__actual">Paso {paso.n} de {plan.pasos.length}</li></ol></nav>
       <span class="c-estado" data-estado="sin" data-js="estado-plan" data-plan={plan.slug} data-total={plan.pasos.length}>Sin empezar</span>
-      <span class="c-modo-chip c-chip c-chip--book" data-solo-modo="ejemplo"><Icon nombre="libro" /> Ejemplo del libro</span>
-      <span class="c-modo-chip c-chip c-chip--proyecto" data-solo-modo="proyecto"><Icon nombre="maletin" /> Mi proyecto</span>
     </div>
-    <p class="c-overline c-overline--primario">{pad2(paso.n)} // {plan.titulo_capitulo}</p>
+    <p class="c-overline c-overline--primario c-paso-cab__cap">{pad2(paso.n)} // {plan.titulo_capitulo}</p>
     <h1>{paso.titulo}</h1>
     <p class="c-meta">Libro · cap. {plan.capitulo}, apartado {paso.numero_libro}{paso.pagina_libro && ` · pág. ${paso.pagina_libro}`}{paso.minutos && ` · ${paso.minutos} min de lectura del texto íntegro`}</p>
-    <GuiaSwitch />
   </header>
 
   <RailPasos plan={plan.slug} titulo={plan.titulo} url={plan.url} pasos={pasosRail} actual={paso.slug} />
 
-  <div class="c-fases" data-js="fases" data-actual="1">
-    <nav class="c-fases__ind" aria-label="Fases del paso">
-      <ol>
-        {FASES.map((f, i) => <li><a href={`#fase-${i + 1}`} data-js="ir-fase" data-fase={i + 1} aria-current={i === 0 ? 'step' : undefined}><span class="c-fases__n" aria-hidden="true">{i + 1}</span><span class="c-fases__t">{f}</span></a></li>)}
-      </ol>
+  {(hayHacer || hayCaja) && (
+    <nav class="c-saltos" aria-label="Ir a una parte de este paso">
+      <a href="#fase-1">{FASES[0]}</a>
+      {hayHacer && <a href="#fase-2">{FASES[1]}</a>}
+      {hayCaja && <a href="#fase-3">{FASES[2]}</a>}
     </nav>
+  )}
 
-    <section class="c-fase" id="fase-1" data-fase-sec="1" aria-labelledby="fase-1-t">
-      <h2 class="c-fase__t" id="fase-1-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[0]}><span class="c-fase__n" aria-hidden="true">1</span>{FASES[0]}</h2>
+  <div class="c-fases">
+    <section class="c-fase" id="fase-1" aria-labelledby="fase-1-t">
+      <h2 class="c-fase__t" id="fase-1-t"><span class="c-fase__n" aria-hidden="true">1</span>{FASES[0]}</h2>
       <article class="c-card c-lectura" aria-labelledby="resumen-t">
         <div class="c-lectura__idea">
           <span class="c-lectura__ico" aria-hidden="true"><Icon nombre="nodo" /></span>
@@ -108,11 +115,11 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
       )}
 
       <VideoSlot videos={paso.videos} titulo={`Capítulo ${pad2(plan.capitulo)}`} />
-      <p class="c-fase__seguir"><a class="c-btn" href="#fase-2" data-js="fase-seguir" data-fase="2">Continuar: {FASES[1]}<Icon nombre="flecha" /></a></p>
     </section>
 
-    <section class="c-fase" id="fase-2" data-fase-sec="2" aria-labelledby="fase-2-t">
-      <h2 class="c-fase__t" id="fase-2-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[1]}><span class="c-fase__n" aria-hidden="true">2</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
+    {hayHacer && (
+    <section class="c-fase" id="fase-2" aria-labelledby="fase-2-t">
+      <h2 class="c-fase__t" id="fase-2-t"><span class="c-fase__n" aria-hidden="true">{nHacer}</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
       {paso.prompts.length > 0 && (
         <section aria-labelledby="prompts-t" class="c-fase__bloque">
           <div class="c-seccion__cab"><h3 id="prompts-t" class="c-headline">Prompts de este paso</h3><p class="c-seccion__extra">{paso.prompts.length} {paso.prompts.length === 1 ? 'prompt' : 'prompts'}</p></div>
@@ -148,21 +155,24 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
           )}
         </section>
       )}
-
-      {!hayTarea && (
-        <div class="c-card c-card--info c-fase__vacia">
-          <p>Este paso es de lectura: no trae prompts ni herramientas propias.</p>
-          <a class="c-enlace-flecha" href={`/prompts/?plan=${plan.slug}`}>Ver todos los prompts del plan <Icon nombre="flecha" /></a>
-        </div>
-      )}
-      <p class="c-fase__seguir"><a class="c-btn" href="#fase-3" data-js="fase-seguir" data-fase="3">Continuar: {FASES[2]}<Icon nombre="flecha" /></a></p>
     </section>
+    )}
 
-    <section class="c-fase" id="fase-3" data-fase-sec="3" aria-labelledby="fase-3-t">
-      <h2 class="c-fase__t" id="fase-3-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[2]}><span class="c-fase__n" aria-hidden="true">3</span>{FASES[2]}</h2>
-      <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={paso.prompts.map((p) => p.id)} n={paso.n} nivel="h3" />
-      <div class="c-acciones"><button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug} aria-pressed="false">Marcar paso como completado</button></div>
+    {hayCaja ? (
+    <section class="c-fase" id="fase-3" aria-labelledby="fase-3-t">
+      <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">{nGuardar}</span>{FASES[2]}</h2>
+      <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={idsCopiables} n={paso.n} nivel="h3" />
+      <div class="c-completar" data-js="completar">
+        <p class="c-completar__estado" data-js="completar-estado" hidden>Completado ✓</p>
+        <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug}>Marcar paso como completado</button>
+      </div>
     </section>
+    ) : (
+    <div class="c-completar c-completar--suelto" id="fase-3" data-js="completar">
+      <p class="c-completar__estado" data-js="completar-estado" hidden>Completado ✓</p>
+      <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug}>Marcar paso como completado</button>
+    </div>
+    )}
   </div>
 
   <details class="c-details c-recursos">
@@ -180,5 +190,4 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
     {anterior ? <a class="c-paso-nav__a" href={anterior.url} rel="prev"><Icon nombre="atras" /><span><span class="c-paso-nav__lbl">Paso anterior</span><span class="c-paso-nav__t">{anterior.titulo}</span></span></a> : <a class="c-paso-nav__a" href={plan.url}><Icon nombre="atras" /><span><span class="c-paso-nav__lbl">Volver a</span><span class="c-paso-nav__t">Portada del plan</span></span></a>}
     {siguiente ? <a class="c-paso-nav__a c-paso-nav__a--sig" href={siguiente.url} rel="next"><span><span class="c-paso-nav__lbl">Paso {siguiente.n}</span><span class="c-paso-nav__t">{siguiente.titulo}</span></span><Icon nombre="flecha" /></a> : <a class="c-paso-nav__a c-paso-nav__a--sig" href="/mis-planes/"><span><span class="c-paso-nav__lbl">Has llegado al final</span><span class="c-paso-nav__t">Ver Mi progreso</span></span><Icon nombre="flecha" /></a>}
   </nav>
-  <script>import '../../../client/guia';</script>
 </Layout>

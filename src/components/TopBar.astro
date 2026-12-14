@@ -1,6 +1,10 @@
 ---
-// Barra superior fija «Puertas siempre visibles»: marca, las cuatro puertas (escritorio), buscador, selector de modo,
-// «Más» (navegación secundaria en un disclosure nativo) y los dos ganchos del tutor y la cuenta, que activa su propio módulo.
+// Barra superior fija «Puertas siempre visibles».
+// Escritorio (≥1024 px): marca, las cuatro puertas, buscador, selector de modo, «Más», Tutor y cuenta.
+// Móvil y tableta (<1024 px): solo marca · «+» · Tutor · cuenta; el buscador, el selector de modo y la navegación
+// secundaria viven en el panel del botón «+» (el mismo componente que «Más» en escritorio).
+// El panel es un popover nativo (funciona sin JS: clic fuera y Esc lo cierran); src/client/nav.ts sincroniza
+// aria-expanded, lo coloca bajo el botón y gestiona el foco. Tutor y cuenta los activa el módulo del tutor.
 import ModeSwitch from './ModeSwitch.astro';
 import Marca from './Marca.astro';
 import Icon from './Icon.astro';
@@ -21,16 +25,28 @@ const path = Astro.url.pathname;
     <input id="buscar-global" type="search" name="q" placeholder="Buscar en los prompts…" autocomplete="off" />
   </form>
   <ModeSwitch />
-  <details class="c-mas" data-js="mas">
-    <summary class="c-mas__btn"><span>Más</span><Icon nombre="desplegar" /></summary>
-    <nav class="c-mas__panel" aria-label="Más secciones">
-      <ul>
-        {NAV_SECUNDARIA.map((n) => (
-          <li><a class="c-mas__item" href={n.href} aria-current={path === n.href ? 'page' : undefined}><Icon nombre={n.icono} />{n.etiqueta}</a></li>
-        ))}
-      </ul>
-    </nav>
-  </details>
+  <div class="c-mas" data-js="mas">
+    <button type="button" class="c-mas__btn" data-js="mas-abrir" popovertarget="mas-panel" aria-label="Más opciones" aria-expanded="false" aria-controls="mas-panel">
+      <Icon nombre="suma" class="c-mas__suma" /><span class="c-mas__txt" aria-hidden="true">Más</span><Icon nombre="desplegar" class="c-mas__flecha" />
+    </button>
+    <div id="mas-panel" class="c-mas__panel" popover tabindex="-1">
+      <div class="c-mas__movil">
+        <form class="c-mas__buscar" action="/prompts/" method="get" role="search">
+          <label for="buscar-mas" class="sr-only">Buscar en la biblioteca de prompts</label>
+          <Icon nombre="buscar" />
+          <input id="buscar-mas" type="search" name="q" placeholder="Buscar en los prompts…" autocomplete="off" />
+        </form>
+        <ModeSwitch />
+      </div>
+      <nav aria-label="Más secciones">
+        <ul>
+          {NAV_SECUNDARIA.map((n) => (
+            <li><a class="c-mas__item" href={n.href} aria-current={path === n.href ? 'page' : undefined}><Icon nombre={n.icono} />{n.etiqueta}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
   <button type="button" class="c-tutor-btn" data-js="tutor-abrir"><span class="c-tutor-btn__punto" aria-hidden="true"></span>Tutor</button>
   <a class="c-cuenta-btn" data-js="cuenta-enlace" href="/mis-planes/#cuenta">Entrar</a>
 </header>
