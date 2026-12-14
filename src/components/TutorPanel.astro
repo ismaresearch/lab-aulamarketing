@@ -4,11 +4,15 @@
 // <dialog> modal: Esc cierra, el resto de la página queda inerte, foco atrapado y devuelto al botón (src/client/tutor.ts).
 // Contexto: atributos data-tutor-* de <body> (plan slug, título, id_seccion del paso, número y título del paso).
 // Fuera de un plan se elige uno en el <select> (los 14 planes, títulos de getPlanes() en build).
+// Burbuja: botón flotante abajo a la derecha (además del botón «Tutor» de la barra); mismo gancho data-js="tutor-abrir".
+// Sin JS queda oculta y se oculta mientras la hoja está abierta (html.tutor-abierto, tutor.ts).
 import EntrarForm from './EntrarForm.astro';
+import Icon from './Icon.astro';
 import { getPlanes } from '../lib/datos';
 import '../styles/tutor.css';
 const planes = getPlanes().map((p) => ({ slug: p.slug, titulo: p.titulo }));
 ---
+<button type="button" class="c-burbuja" data-js="tutor-abrir" aria-label="Abrir el tutor"><Icon nombre="chat" /></button>
 <dialog id="tutor" class="c-tutor" data-js="tutor" role="dialog" aria-modal="true" aria-labelledby="tutor-t">
   <div class="c-tutor__hoja">
     <header class="c-tutor__cab">

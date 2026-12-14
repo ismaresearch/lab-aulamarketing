@@ -11,8 +11,9 @@
 /* ============ 1 · base ============ */
 *, *::before, *::after { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; color: inherit; }
-html { scroll-padding-top: 128px; scroll-padding-bottom: calc(var(--tabbar-height) + var(--space-8)); -webkit-text-size-adjust: 100%; }
-@media (min-width: 1024px) { html { scroll-padding-top: 88px; scroll-padding-bottom: var(--space-8); } }
+/* margen de desplazamiento: barra superior de una fila; abajo, TabBar + burbuja del tutor (móvil) o burbuja (escritorio) */
+html { scroll-padding-top: 88px; scroll-padding-bottom: calc(var(--tabbar-height) + max(var(--space-3), env(safe-area-inset-bottom)) + 12px + var(--tutor-burbuja) + var(--space-3)); -webkit-text-size-adjust: 100%; }
+@media (min-width: 1024px) { html { scroll-padding-bottom: calc(var(--space-6) + var(--tutor-burbuja) + var(--space-3)); } }
 body { margin: 0; background: var(--color-background); color: var(--color-text-primary); font: var(--text-body); min-height: 100vh; -webkit-font-smoothing: antialiased; }
 a { color: var(--color-primary); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -35,11 +36,12 @@ code { font-family: var(--font-mono); font-size: .9em; }
 /* sin barra lateral: columna central de lectura (--content-max) y, en inicio y catálogos, rejilla ancha (l-main--ancho) */
 .l-app { display: block; }
 .l-col { min-width: 0; }
-.l-main { padding: var(--space-4) var(--space-4) calc(var(--tabbar-height) + var(--space-12)); max-width: calc(var(--content-max) + 2 * var(--space-4)); margin: 0 auto; }
+/* espacio inferior: TabBar flotante + burbuja del tutor encima (+ 16 px) en móvil; burbuja a 24 px del borde (+ 24 px) en escritorio */
+.l-main { padding: var(--space-4) var(--space-4) calc(var(--tabbar-height) + max(var(--space-3), env(safe-area-inset-bottom)) + 12px + var(--tutor-burbuja) + var(--space-4)); max-width: calc(var(--content-max) + 2 * var(--space-4)); margin: 0 auto; }
 .l-main--ancho { max-width: calc(1200px + 2 * var(--space-4)); }
 @media (min-width: 600px) { .l-main { padding-left: var(--space-6); padding-right: var(--space-6); max-width: calc(var(--content-max) + 2 * var(--space-6)); } .l-main--ancho { max-width: calc(1200px + 2 * var(--space-6)); } }
 @media (min-width: 1024px) {
-  .l-main { padding: var(--space-8) var(--space-8) var(--space-16); max-width: calc(var(--content-max) + 2 * var(--space-8)); }
+  .l-main { padding: var(--space-8) var(--space-8) calc(var(--space-6) + var(--tutor-burbuja) + var(--space-6)); max-width: calc(var(--content-max) + 2 * var(--space-8)); }
   .l-main--ancho { max-width: calc(1200px + 2 * var(--space-8)); }
   .c-tabbar { display: none !important; }
 }

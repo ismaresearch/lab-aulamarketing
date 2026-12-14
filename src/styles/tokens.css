@@ -110,6 +110,7 @@
   --aside-width: 344px;
   --content-max: 760px;
   --touch-min: 44px;
+  --tutor-burbuja: 56px;  /* botón flotante del tutor */
 
   /* --- movimiento --- */
   --ease-standard: cubic-bezier(.2, .8, .2, 1);
