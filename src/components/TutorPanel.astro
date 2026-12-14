@@ -27,6 +27,11 @@ const planes = getPlanes().map((p) => ({ slug: p.slug, titulo: p.titulo }));
       <p class="c-tutor__aviso" data-js="tutor-aviso" role="status" hidden></p>
       <p class="c-tutor__nota" data-tutor-vista="cargando">Cargando…</p>
 
+      <div class="c-tutor__reintentar" data-tutor-vista="error" hidden>
+        <p class="c-tutor__aviso" id="tutor-error-t">No hemos podido comprobar tu sesión.</p>
+        <button type="button" class="c-btn c-btn--peq c-btn--blanco" data-js="tutor-reintentar" aria-describedby="tutor-error-t">Reintentar</button>
+      </div>
+
       <div data-tutor-vista="entrar" hidden>
         <p class="c-tutor__lead">Entra con tu correo para hablar con el tutor</p>
         <EntrarForm id="tutor-entrar" />
