@@ -9,7 +9,6 @@ import ToolCard from '../../../components/ToolCard.astro';
 import SaveDeliverable from '../../../components/SaveDeliverable.astro';
 import Pendiente from '../../../components/Pendiente.astro';
 import Icon from '../../../components/Icon.astro';
-import GuiaSwitch from '../../../components/GuiaSwitch.astro';
 import RailPasos from '../../../components/RailPasos.astro';
 import { getPlanes, variablesDe, type Plan, type Paso } from '../../../lib/datos';
 import { pad2 } from '../../../lib/texto';
@@ -53,20 +52,13 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
     <p class="c-overline c-overline--primario">{pad2(paso.n)} // {plan.titulo_capitulo}</p>
     <h1>{paso.titulo}</h1>
     <p class="c-meta">Libro · cap. {plan.capitulo}, apartado {paso.numero_libro}{paso.pagina_libro && ` · pág. ${paso.pagina_libro}`}{paso.minutos && ` · ${paso.minutos} min de lectura del texto íntegro`}</p>
-    <GuiaSwitch />
   </header>
 
   <RailPasos plan={plan.slug} titulo={plan.titulo} url={plan.url} pasos={pasosRail} actual={paso.slug} />
 
-  <div class="c-fases" data-js="fases" data-actual="1">
-    <nav class="c-fases__ind" aria-label="Fases del paso">
-      <ol>
-        {FASES.map((f, i) => <li><a href={`#fase-${i + 1}`} data-js="ir-fase" data-fase={i + 1} aria-current={i === 0 ? 'step' : undefined}><span class="c-fases__n" aria-hidden="true">{i + 1}</span><span class="c-fases__t">{f}</span></a></li>)}
-      </ol>
-    </nav>
-
-    <section class="c-fase" id="fase-1" data-fase-sec="1" aria-labelledby="fase-1-t">
-      <h2 class="c-fase__t" id="fase-1-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[0]}><span class="c-fase__n" aria-hidden="true">1</span>{FASES[0]}</h2>
+  <div class="c-fases">
+    <section class="c-fase" id="fase-1" aria-labelledby="fase-1-t">
+      <h2 class="c-fase__t" id="fase-1-t"><span class="c-fase__n" aria-hidden="true">1</span>{FASES[0]}</h2>
       <article class="c-card c-lectura" aria-labelledby="resumen-t">
         <div class="c-lectura__idea">
           <span class="c-lectura__ico" aria-hidden="true"><Icon nombre="nodo" /></span>
@@ -108,11 +100,10 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
       )}
 
       <VideoSlot videos={paso.videos} titulo={`Capítulo ${pad2(plan.capitulo)}`} />
-      <p class="c-fase__seguir"><a class="c-btn" href="#fase-2" data-js="fase-seguir" data-fase="2">Continuar: {FASES[1]}<Icon nombre="flecha" /></a></p>
     </section>
 
-    <section class="c-fase" id="fase-2" data-fase-sec="2" aria-labelledby="fase-2-t">
-      <h2 class="c-fase__t" id="fase-2-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[1]}><span class="c-fase__n" aria-hidden="true">2</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
+    <section class="c-fase" id="fase-2" aria-labelledby="fase-2-t">
+      <h2 class="c-fase__t" id="fase-2-t"><span class="c-fase__n" aria-hidden="true">2</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
       {paso.prompts.length > 0 && (
         <section aria-labelledby="prompts-t" class="c-fase__bloque">
           <div class="c-seccion__cab"><h3 id="prompts-t" class="c-headline">Prompts de este paso</h3><p class="c-seccion__extra">{paso.prompts.length} {paso.prompts.length === 1 ? 'prompt' : 'prompts'}</p></div>
@@ -155,11 +146,10 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
           <a class="c-enlace-flecha" href={`/prompts/?plan=${plan.slug}`}>Ver todos los prompts del plan <Icon nombre="flecha" /></a>
         </div>
       )}
-      <p class="c-fase__seguir"><a class="c-btn" href="#fase-3" data-js="fase-seguir" data-fase="3">Continuar: {FASES[2]}<Icon nombre="flecha" /></a></p>
     </section>
 
-    <section class="c-fase" id="fase-3" data-fase-sec="3" aria-labelledby="fase-3-t">
-      <h2 class="c-fase__t" id="fase-3-t" tabindex="-1" data-js="fase-titulo" data-nombre={FASES[2]}><span class="c-fase__n" aria-hidden="true">3</span>{FASES[2]}</h2>
+    <section class="c-fase" id="fase-3" aria-labelledby="fase-3-t">
+      <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">3</span>{FASES[2]}</h2>
       <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={paso.prompts.map((p) => p.id)} n={paso.n} nivel="h3" />
       <div class="c-acciones"><button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug} aria-pressed="false">Marcar paso como completado</button></div>
     </section>
@@ -180,5 +170,4 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
     {anterior ? <a class="c-paso-nav__a" href={anterior.url} rel="prev"><Icon nombre="atras" /><span><span class="c-paso-nav__lbl">Paso anterior</span><span class="c-paso-nav__t">{anterior.titulo}</span></span></a> : <a class="c-paso-nav__a" href={plan.url}><Icon nombre="atras" /><span><span class="c-paso-nav__lbl">Volver a</span><span class="c-paso-nav__t">Portada del plan</span></span></a>}
     {siguiente ? <a class="c-paso-nav__a c-paso-nav__a--sig" href={siguiente.url} rel="next"><span><span class="c-paso-nav__lbl">Paso {siguiente.n}</span><span class="c-paso-nav__t">{siguiente.titulo}</span></span><Icon nombre="flecha" /></a> : <a class="c-paso-nav__a c-paso-nav__a--sig" href="/mis-planes/"><span><span class="c-paso-nav__lbl">Has llegado al final</span><span class="c-paso-nav__t">Ver Mi progreso</span></span><Icon nombre="flecha" /></a>}
   </nav>
-  <script>import '../../../client/guia';</script>
 </Layout>

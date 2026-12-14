@@ -8,7 +8,6 @@ import TabBar from '../components/TabBar.astro';
 import JsonLd from '../components/JsonLd.astro';
 import TutorPanel from '../components/TutorPanel.astro';
 import { abs, recortar, breadcrumbLd, ORG } from '../lib/seo';
-import { CLAVE_UI } from '../lib/ui';
 
 interface Props {
   titulo: string;
@@ -31,7 +30,6 @@ const ld = [...jsonLd];
 if (migas && migas.length > 1) ld.push(breadcrumbLd(migas));
 if (path === '/') ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: site.nombre, url: site.url + '/', inLanguage: 'es-ES', publisher: ORG });
 const claveModo = site.storage_key;
-const claveUi = CLAVE_UI;
 ---
 <!doctype html>
 <html lang="es-ES" data-modo="ejemplo">
@@ -54,12 +52,9 @@ const claveUi = CLAVE_UI;
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <script is:inline define:vars={{ claveModo, claveUi }}>
+    <script is:inline define:vars={{ claveModo }}>
       var h = document.documentElement; h.classList.add('js');
       try { var s = JSON.parse(localStorage.getItem(claveModo) || '{}'); if (s.modo === 'proyecto') h.dataset.modo = 'proyecto'; } catch (e) {}
-      // «Modo guiado / Ver el plan completo»: primera visita = guiado; sin almacenamiento = todo visible.
-      var g = 'completo'; try { var u = JSON.parse(localStorage.getItem(claveUi) || '{}'); g = u.guia === 'completo' ? 'completo' : 'guiado'; } catch (e) {}
-      h.dataset.guia = g;
     </script>
     {ld.map((d) => <JsonLd datos={d} />)}
   </head>
