@@ -653,7 +653,12 @@ button.c-prompt__ia--btn[aria-pressed="true"] .c-dot { background: var(--color-t
 .c-paso-cab .c-meta { margin: 0; }
 /* móvil: cabecera compacta (migas + título + metadatos del libro); el capítulo ya figura en la línea de metadatos */
 @media (max-width: 719px) {
-  .c-paso-cab__fila { margin-bottom: var(--space-1); }
+  .c-paso-cab__fila { margin-bottom: var(--space-1); flex-wrap: nowrap; }
+  /* migas y estado en una sola fila: si no cabe, se recorta el nombre del plan (está entero en el rail de pasos, justo debajo) */
+  .c-paso-cab__fila .c-breadcrumbs { min-width: 0; }
+  .c-paso-cab__fila .c-breadcrumbs ol { flex-wrap: nowrap; }
+  .c-paso-cab__fila .c-breadcrumbs li { white-space: nowrap; }
+  .c-paso-cab__fila .c-breadcrumbs li:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .c-paso-cab__cap, .c-paso-cab .c-breadcrumbs__cap { display: none; }
   .c-paso-cab h1 { font-size: 1.5rem; margin-bottom: var(--space-1); }
 }
