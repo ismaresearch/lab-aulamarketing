@@ -42,7 +42,8 @@ const idsCopiables = paso.prompts.flatMap((p) => (p.copiable ? [p.id] : p.propue
 // · en «Guardar en mi proyecto», la caja de entregable solo si hay prompts copiables o algún entregable del libro en este paso;
 //   «Marcar paso como completado» siempre. La numeración visible se recalcula; los id (#fase-1/2/3) se mantienen por tipo.
 const hayHacer = paso.prompts.length > 0 || varsProyecto.length > 0 || hayEjemplo || cadenasDelPaso.length > 0 || paso.herramientas.length > 0;
-const hayCaja = idsCopiables.length > 0 || paso.entregables.length > 0;
+// La caja también cuando el libro muestra el resultado de este paso («Así quedó…»): ahí el alumno produce algo (p. ej. nombre, eslogan, tono).
+const hayCaja = idsCopiables.length > 0 || hayEjemplo;
 const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proyecto'];
 const nHacer = 2;
 const nGuardar = hayHacer ? 3 : 2;
@@ -61,6 +62,14 @@ const nGuardar = hayHacer ? 3 : 2;
   </header>
 
   <RailPasos plan={plan.slug} titulo={plan.titulo} url={plan.url} pasos={pasosRail} actual={paso.slug} />
+
+  {(hayHacer || hayCaja) && (
+    <nav class="c-saltos" aria-label="Ir a una parte de este paso">
+      <a href="#fase-1">{FASES[0]}</a>
+      {hayHacer && <a href="#fase-2">{FASES[1]}</a>}
+      {hayCaja && <a href="#fase-3">{FASES[2]}</a>}
+    </nav>
+  )}
 
   <div class="c-fases">
     <section class="c-fase" id="fase-1" aria-labelledby="fase-1-t">
@@ -149,14 +158,21 @@ const nGuardar = hayHacer ? 3 : 2;
     </section>
     )}
 
+    {hayCaja ? (
     <section class="c-fase" id="fase-3" aria-labelledby="fase-3-t">
       <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">{nGuardar}</span>{FASES[2]}</h2>
-      {hayCaja && <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={idsCopiables} n={paso.n} nivel="h3" />}
+      <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={idsCopiables} n={paso.n} nivel="h3" />
       <div class="c-completar" data-js="completar">
         <p class="c-completar__estado" data-js="completar-estado" hidden>Completado ✓</p>
         <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug}>Marcar paso como completado</button>
       </div>
     </section>
+    ) : (
+    <div class="c-completar c-completar--suelto" id="fase-3" data-js="completar">
+      <p class="c-completar__estado" data-js="completar-estado" hidden>Completado ✓</p>
+      <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug}>Marcar paso como completado</button>
+    </div>
+    )}
   </div>
 
   <details class="c-details c-recursos">
