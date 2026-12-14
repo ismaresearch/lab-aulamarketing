@@ -1,0 +1,23 @@
+---
+// /entrar/ — destino del enlace mágico (backend: {lab_url}/entrar/#t=<token>). noindex y fuera del sitemap
+// (sitemap.xml.ts lista sus rutas a mano); robots.txt la deja rastrear para que se lea el noindex.
+import Layout from '../layouts/Layout.astro';
+import EntrarForm from '../components/EntrarForm.astro';
+---
+<Layout titulo="Entrar" descripcion="Entra con tu correo para hablar con el tutor y guardar tu trabajo en tu cuenta." migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Entrar' }]} noindex>
+  <section class="c-entrar-pagina" data-js="entrar" aria-labelledby="entrar-t">
+    <h1 id="entrar-t">Entrar</h1>
+    <div data-entrar-vista="comprobando">
+      <p class="c-entrar-pagina__estado" role="status">Comprobando tu enlace…</p>
+    </div>
+    <div data-entrar-vista="exito" hidden>
+      <p class="c-entrar-pagina__estado" role="status">Has entrado como <strong data-slot="email"></strong>.</p>
+      <p class="c-entrar-pagina__nota" data-slot="subiendo">Guardando tu trabajo en tu cuenta…</p>
+    </div>
+    <div data-entrar-vista="formulario" hidden>
+      <p class="c-entrar-pagina__motivo" data-slot="motivo" role="status">Para entrar, abre el enlace que te hemos enviado por correo. Si no lo tienes o ha caducado, pide otro.</p>
+      <EntrarForm id="entrar-pagina" />
+    </div>
+  </section>
+  <script>import '../client/entrar';</script>
+</Layout>

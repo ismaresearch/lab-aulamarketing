@@ -14,7 +14,7 @@ const extra = todos.filter((v) => !esencial(v));
 const grupos = [{ lista: campos, obligatoria: true }, { lista: extra, obligatoria: false }];
 const usos = (v: Variable) => (v.usos > 0 ? `Se usa en ${v.usos} prompt${v.usos === 1 ? '' : 's'}` : null);
 ---
-<Layout titulo="Mi proyecto" ancho descripcion="Tu punto de partida: con estos datos se adaptan todos los prompts del laboratorio. Se guarda solo en tu navegador." migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Mi proyecto' }]} noindex>
+<Layout titulo="Mi proyecto" descripcion="Tu punto de partida: con estos datos se adaptan todos los prompts del laboratorio. Se guarda en tu navegador." migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Mi proyecto' }]} noindex>
   <header class="c-cabecera">
     <div>
       <p class="c-overline c-overline--primario">Mi proyecto · configuración<span class="c-dot c-dot--ok" aria-hidden="true"></span></p>
@@ -114,8 +114,15 @@ const usos = (v: Variable) => (v.usos > 0 ? `Se usa en ${v.usos} prompt${v.usos 
       </section>
       <section class="c-card" aria-labelledby="borrar-t">
         <h2 id="borrar-t" class="c-headline">Borrar mis datos</h2>
-        <p class="c-meta">Elimina de este navegador tu proyecto, respuestas, entregables y progreso.</p>
+        <p class="c-meta">Elimina de este navegador tu proyecto, respuestas, entregables y progreso. Si has entrado con tu correo, tu cuenta no se toca: puedes cerrar sesión o eliminarla en <a href="/mis-planes/#cuenta">Mi progreso</a>.</p>
         <button type="button" class="c-btn c-btn--peligro c-btn--peq" data-js="borrar-todo"><Icon nombre="borrar" />Borrar datos de este navegador</button>
+        <div class="c-confirmar" data-js="borrar-confirmar" role="group" aria-label="Confirmar borrado" hidden>
+          <p>Se borrarán tu proyecto, respuestas y entregables de este navegador. ¿Seguro? (Descarga antes una copia si la necesitas.)</p>
+          <div class="c-acciones">
+            <button type="button" class="c-btn c-btn--peligro c-btn--peq" data-js="borrar-si">Sí, borrar mis datos</button>
+            <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="borrar-no">Cancelar</button>
+          </div>
+        </div>
       </section>
     </aside>
   </div>

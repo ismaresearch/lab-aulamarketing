@@ -2,7 +2,7 @@ export const NAV = [
   { href: '/planes/', etiqueta: 'Planes', icono: 'planes' },
   { href: '/prompts/', etiqueta: 'Prompts', icono: 'prompts' },
   { href: '/herramientas/', etiqueta: 'Herramientas', icono: 'herramientas' },
-  { href: '/mis-planes/', etiqueta: 'Mis planes', icono: 'mis-planes' },
+  { href: '/mis-planes/', etiqueta: 'Mi progreso', icono: 'mis-planes' },
 ] as const;
 export const NAV_SECUNDARIA = [
   { href: '/', etiqueta: '¿Qué quieres conseguir?', icono: 'bandera' },

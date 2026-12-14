@@ -1,15 +1,36 @@
 ---
+// Barra superior fija «Puertas siempre visibles»: marca, las cuatro puertas (escritorio), buscador, selector de modo,
+// «Más» (navegación secundaria en un disclosure nativo) y los dos ganchos del tutor y la cuenta, que activa su propio módulo.
 import ModeSwitch from './ModeSwitch.astro';
 import Marca from './Marca.astro';
 import Icon from './Icon.astro';
+import { NAV, NAV_SECUNDARIA, activo } from './NavItems';
+const path = Astro.url.pathname;
 ---
 <header class="c-topbar">
   <Marca class="c-topbar__brand" />
-  <ModeSwitch />
-  <form class="c-topbar__buscar" action="/prompts/" method="get" role="search">
+  <nav class="c-topbar__puertas" aria-label="Navegación principal">
+    <ul>
+      {NAV.map((n) => <li><a class="c-puerta" href={n.href} aria-current={activo(path, n.href) ? 'page' : undefined}>{n.etiqueta}</a></li>)}
+    </ul>
+  </nav>
+  <button type="button" class="c-icobtn c-topbar__lupa" data-js="buscar-abrir" aria-expanded="false" aria-controls="buscar-form" aria-label="Buscar en los prompts"><Icon nombre="buscar" /></button>
+  <form id="buscar-form" class="c-topbar__buscar" action="/prompts/" method="get" role="search">
     <label for="buscar-global" class="sr-only">Buscar en la biblioteca de prompts</label>
     <Icon nombre="buscar" />
-    <input id="buscar-global" type="search" name="q" placeholder="Buscar en los prompts del libro…" autocomplete="off" />
+    <input id="buscar-global" type="search" name="q" placeholder="Buscar en los prompts…" autocomplete="off" />
   </form>
-  <a class="c-avatar" href="/mi-proyecto/" aria-label="Mi proyecto: datos, modo y copias" title="Mi proyecto"><Icon nombre="persona" /></a>
+  <ModeSwitch />
+  <details class="c-mas" data-js="mas">
+    <summary class="c-mas__btn"><span>Más</span><Icon nombre="desplegar" /></summary>
+    <nav class="c-mas__panel" aria-label="Más secciones">
+      <ul>
+        {NAV_SECUNDARIA.map((n) => (
+          <li><a class="c-mas__item" href={n.href} aria-current={path === n.href ? 'page' : undefined}><Icon nombre={n.icono} />{n.etiqueta}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+  <button type="button" class="c-tutor-btn" data-js="tutor-abrir"><span class="c-tutor-btn__punto" aria-hidden="true"></span>Tutor</button>
+  <a class="c-cuenta-btn" data-js="cuenta-enlace" href="/mis-planes/#cuenta">Entrar</a>
 </header>

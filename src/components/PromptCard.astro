@@ -1,7 +1,6 @@
 ---
 // Tarjeta de prompt (bloque terminal). Recibe el prompt ya resuelto por datos.ts.
 // Comportamiento en src/client/prompt-card.ts (ganchos data-js).
-import providers from '../config/providers.json';
 import Icon from './Icon.astro';
 import Pendiente from './Pendiente.astro';
 import Sugerencias from './Sugerencias.astro';
@@ -86,15 +85,7 @@ const esIngles = /^(\s*\[?[A-Z]|create|generate|a |an |the )/i.test(p.texto_lite
       </div>
     </div>
     <button type="button" class="c-btn c-btn--bloque" data-js="copiar"><Icon nombre="copiar" /><span data-js="copiar-txt">Copiar prompt</span></button>
-    <div class="c-prompt__abrir">
-      <span class="c-prompt__abrir-lbl" aria-hidden="true">Abrir en:</span>
-      {providers.proveedores.map((pr) => (
-        <a class="c-pill" data-js="abrir" data-proveedor={pr.id} href={pr.url} target="_blank" rel="noopener noreferrer">
-          <span aria-hidden="true">{pr.nombre}</span><span class="sr-only">Abrir en {pr.nombre} (se copia el prompt y se abre en una pestaña nueva)</span><Icon nombre="externo" />
-        </a>
-      ))}
-    </div>
-    <p class="c-prompt__nota">Al pulsar en una IA, el prompt completo se copia antes en tu portapapeles.</p>
+    <p class="c-prompt__nota">Pégalo donde ya estés trabajando: tu conversación en curso, tu carpeta de proyecto o tu cuaderno de NotebookLM. Así no pierdes el contexto.</p>
     {vars.length > 0 && (
       <details class="c-details c-details--plano" data-js="detalles-variables">
         <summary><Icon nombre="ajustes" />Ver y rellenar variables ({vars.length})</summary>

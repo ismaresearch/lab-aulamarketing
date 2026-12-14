@@ -1,0 +1,9 @@
+---
+// Conmutador «Modo guiado / Ver el plan completo» (cabecera del plan y del paso).
+// El estado visual sale de <html data-guia> (script en línea del Layout) y src/client/guia.ts pone aria-pressed y guarda la elección.
+// Sin JS no se muestra: todo el contenido queda visible.
+---
+<div class="c-guia" role="group" aria-label="Cómo quieres recorrer el plan" data-js="guia">
+  <button type="button" data-guia="guiado" aria-pressed="false">Modo guiado</button>
+  <button type="button" data-guia="completo" aria-pressed="false">Ver el plan completo</button>
+</div>

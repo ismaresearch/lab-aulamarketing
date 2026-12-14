@@ -9,8 +9,7 @@ import { pad2 } from '../lib/texto';
 import { abs, LIBRO, ORG } from '../lib/seo';
 const ld = [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: 'Antes de empezar: conceptos de inteligencia artificial', url: abs('/antes-de-empezar/'), inLanguage: 'es-ES', isAccessibleForFree: true, provider: ORG, isBasedOn: LIBRO, teaches: a.objetivos_aprendizaje }];
 ---
-<Layout titulo="Antes de empezar" descripcion={a.promesa ?? 'Conceptos de inteligencia artificial para el marketing: cómo escribir buenos prompts, tokens y qué modelo elegir.'} jsonLd={ld} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Antes de empezar' }]}
-  esquema={{ titulo: 'Antes de empezar', url: '/antes-de-empezar/', pasos: a.pasos.map((p) => ({ n: p.n, titulo: p.titulo, url: p.url })) }}>
+<Layout titulo="Antes de empezar" descripcion={a.promesa ?? 'Conceptos de inteligencia artificial para el marketing: cómo escribir buenos prompts, tokens y qué modelo elegir.'} jsonLd={ld} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Antes de empezar' }]}>
   <p class="c-overline">Transversal · Capítulo {pad2(a.capitulo)}</p>
   <h1>Antes de empezar</h1>
   <p class="c-lead">{a.titulo_capitulo}</p>

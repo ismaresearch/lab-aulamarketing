@@ -1,69 +1,96 @@
 ---
+// «Mi progreso» (URL /mis-planes/ sin cambios): proyecto, planes en curso, entregables, copias y cuenta.
+// La sección #cuenta y el pie data-js="pie-local" los rellena/oculta el módulo del tutor (cuenta y nube).
 import Layout from '../layouts/Layout.astro';
 import StorageNotice from '../components/StorageNotice.astro';
 import Icon from '../components/Icon.astro';
-import { getVariables } from '../lib/datos';
-const esenciales = getVariables().filter((v) => v.ambito === 'proyecto' && v.obligatoria).map((v) => v.id);
+import CuentaPanel from '../components/CuentaPanel.astro';
+import { getVariables, type Variable } from '../lib/datos';
+// datos esenciales: mismo criterio que el anillo de /mi-proyecto/
+const todos = getVariables().filter((v) => v.ambito === 'proyecto');
+const hayNiveles = todos.some((v) => v.nivel);
+const esencial = (v: Variable) => (hayNiveles ? v.obligatoria : v.nivel !== 'bajo_demanda');
+const esenciales = todos.filter(esencial).map((v) => v.id);
 ---
-<Layout titulo="Mis planes" ancho descripcion="Tus planes de marketing digital: entregables guardados por plan y exportación a Word (.docx) editable." migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Mis planes' }]} noindex>
-  <header class="c-cabecera">
+<Layout titulo="Mi progreso" descripcion="Tus planes de marketing digital: entregables guardados por plan y exportación a Word (.docx) editable." migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Mi progreso' }]} noindex>
+  <header class="c-cabecera c-cabecera--simple">
     <div>
       <p class="c-overline c-overline--primario">Expediente de trabajo</p>
-      <h1>Mis planes</h1>
+      <h1>Mi progreso</h1>
       <p class="c-lead" data-solo-modo="proyecto">Tus entregables, plan a plan. Descárgalos en Word para seguir editándolos.</p>
       <p class="c-lead" data-solo-modo="ejemplo">Modo «Ejemplo del libro»: aquí tienes el plan modelo de aulamarketing.digital con los entregables del libro, de solo lectura y descargable.</p>
     </div>
     <p class="c-pastilla"><span class="c-dot" aria-hidden="true"></span><span data-solo-modo="proyecto">Modo Mi proyecto</span><span data-solo-modo="ejemplo">Modo Ejemplo del libro</span></p>
   </header>
 
-  <div class="c-grid c-grid--2 c-mis-top">
-    <StorageNotice compacto titulo="Privacidad y almacenamiento local" />
-    <section class="c-card c-proyecto-resumen" aria-labelledby="pr-t">
-      <div class="c-proyecto-resumen__cab">
-        <span class="c-proyecto-resumen__ico" aria-hidden="true"><Icon nombre="maletin" /></span>
-        <div>
-          <p class="c-overline c-overline--book">Proyecto activo</p>
-          <h2 id="pr-t" class="c-headline"><span data-solo-modo="proyecto" data-js="proyecto-nombre">Mi proyecto</span><span data-solo-modo="ejemplo">aulamarketing.digital (ejemplo del libro)</span></h2>
-        </div>
-        <a class="c-btn c-btn--gris c-btn--peq" href="/mi-proyecto/"><Icon nombre="editar" />Editar</a>
-      </div>
-      <div data-solo-modo="proyecto" class="c-proyecto-resumen__prog">
-        <div class="c-anillo c-anillo--barra" data-js="anillo-proyecto" data-esenciales={JSON.stringify(esenciales)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Datos esenciales de Mi proyecto">
-          <p class="c-meta"><span>Datos esenciales rellenados</span> <strong data-js="anillo-sub"></strong> <span data-js="anillo-txt"></span></p>
-          <div class="c-progress"><span class="c-anillo__barra"></span></div>
-        </div>
-      </div>
-      <p class="c-meta" data-solo-modo="ejemplo">Los planes se muestran con los entregables que el libro construye para aulamarketing.digital.</p>
-    </section>
-  </div>
-
-  <div data-js="mis-planes">
-    <section data-slot="completo" class="c-completo" hidden aria-labelledby="completo-t">
-      <div class="c-completo__txt">
-        <p class="c-completo__chip"><Icon nombre="check-circulo" />Documento unificado</p>
-        <h2 id="completo-t" class="c-completo__t">Plan completo</h2>
-        <p>Une todos tus planes en un solo documento Word (.docx) editable.</p>
-      </div>
-      <div class="c-completo__acc">
-        <button type="button" class="c-btn c-btn--blanco" data-slot="descargar-completo"><Icon nombre="documento" />Descargar plan completo (.docx)</button>
-      </div>
-    </section>
-    <div class="c-seccion__cab c-seccion">
-      <div><h2 class="c-titulo-2">Expedientes de tus planes</h2><p class="c-meta">Cada plan se descarga por separado en Word.</p></div>
+  <section class="c-card c-proyecto-card" aria-labelledby="pr-t">
+    <div data-solo-modo="proyecto" class="c-anillo c-anillo--peq" data-js="anillo-proyecto" data-esenciales={JSON.stringify(esenciales)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Datos esenciales de Mi proyecto completados">
+      <span class="c-anillo__txt" data-js="anillo-txt">0 %</span><span class="c-anillo__sub" data-js="anillo-sub"></span>
     </div>
-    <div data-slot="lista" class="c-mis-lista" aria-live="polite"><p class="c-meta">Cargando tus planes…</p></div>
-    <div data-slot="vacio" class="c-estado-vacio c-card" hidden>
+    <span data-solo-modo="ejemplo" class="c-proyecto-card__ico" aria-hidden="true"><Icon nombre="libro" /></span>
+    <div class="c-proyecto-card__txt">
+      <p class="c-overline c-overline--book">Proyecto activo</p>
+      <h2 id="pr-t" class="c-headline"><span data-solo-modo="proyecto">Mi proyecto: <span data-js="proyecto-nombre">Mi proyecto</span></span><span data-solo-modo="ejemplo">aulamarketing.digital (ejemplo del libro)</span></h2>
+      <p class="c-meta" data-solo-modo="proyecto">Datos esenciales del proyecto completados (los que usan todos los prompts).</p>
+      <p class="c-meta" data-solo-modo="ejemplo">Los planes se muestran con los entregables que el libro construye para aulamarketing.digital.</p>
+      <a class="c-btn c-btn--sec c-btn--peq" href="/mi-proyecto/"><Icon nombre="editar" />Editar mis datos</a>
+    </div>
+  </section>
+
+  <section class="c-seccion" aria-labelledby="curso-t">
+    <h2 id="curso-t" class="c-titulo-2">Planes en curso</h2>
+    <ul class="c-list-plain c-cursos" data-js="planes-curso"><li class="c-meta">Cargando tus planes…</li></ul>
+    <div data-js="planes-vacio" class="c-estado-vacio c-card" hidden>
       <Icon nombre="mis-planes" tam={40} />
       <p>Aún no has empezado ningún plan.</p>
       <a class="c-btn" href="/planes/">Elegir un plan</a>
     </div>
-    <p class="c-aviso-local c-mis-pie"><span class="c-dot c-dot--ok" aria-hidden="true"></span>Guardado en este navegador · Última copia descargada: <span data-slot="ultima-copia">nunca</span></p>
-  </div>
+  </section>
 
+  <section class="c-seccion" aria-labelledby="ent-t" data-js="mis-planes">
+    <div class="c-seccion__cab">
+      <div><h2 id="ent-t" class="c-titulo-2">Mis entregables</h2><p class="c-meta">Cada plan se descarga por separado en Word.</p></div>
+    </div>
+    <section data-slot="completo" class="c-completo" hidden aria-labelledby="completo-t">
+      <div class="c-completo__txt">
+        <p class="c-completo__chip"><Icon nombre="check-circulo" />Documento unificado</p>
+        <h3 id="completo-t" class="c-completo__t">Plan completo</h3>
+        <p>Une todos tus planes en un solo documento Word (.docx) editable.</p>
+      </div>
+      <div class="c-completo__acc">
+        <button type="button" class="c-btn" data-slot="descargar-completo"><Icon nombre="documento" />Descargar plan completo (.docx)</button>
+      </div>
+    </section>
+    <div data-slot="lista" class="c-mis-lista" aria-live="polite"><p class="c-meta">Cargando tus planes…</p></div>
+    <p class="c-meta" data-slot="sin-entregables" hidden>Aún no has guardado entregables.</p>
+  </section>
+
+  <section class="c-seccion c-mis-copia" aria-label="Copia de seguridad">
+    <StorageNotice compacto titulo="Privacidad y almacenamiento local" />
+    <p class="c-meta">Última copia descargada: <span data-js="ultima-copia">nunca</span></p>
+  </section>
+
+  <section id="cuenta" class="c-card c-cuenta c-seccion" data-js="cuenta-panel" aria-labelledby="cuenta-t">
+    <h2 id="cuenta-t" class="c-titulo-2">Tu cuenta</h2>
+    <CuentaPanel />
+  </section>
+
+  <p class="c-aviso-local c-mis-pie" data-js="pie-local"><span class="c-dot c-dot--ok" aria-hidden="true"></span><span>Guardado solo en este navegador. Entra con tu correo para guardarlo en tu cuenta.</span></p>
+
+  <template id="tpl-curso">
+    <li class="c-curso">
+      <div class="c-curso__info">
+        <a class="c-curso__t" data-slot="titulo" href="#"></a>
+        <div class="c-progress c-progress--fina" data-slot="barra-cont" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-slot="barra"></span></div>
+        <p class="c-meta" data-slot="texto"></p>
+      </div>
+      <a class="c-btn c-btn--sec c-btn--peq" data-slot="continuar" href="#"><span data-slot="continuar-txt">Continuar</span><span class="sr-only" data-slot="continuar-sr"></span><Icon nombre="flecha" /></a>
+    </li>
+  </template>
   <template id="tpl-plan">
     <article class="c-card c-expediente">
       <p class="c-overline" data-slot="overline"></p>
-      <h2 class="c-expediente__t"><a data-slot="titulo" href="#"></a></h2>
+      <h3 class="c-expediente__t"><a data-slot="titulo" href="#"></a></h3>
       <p class="c-estado" data-slot="estado"></p>
       <p class="c-overline c-expediente__sub">Entregables</p>
       <div data-slot="entregables" class="c-expediente__ents"></div>
@@ -80,6 +107,13 @@ const esenciales = getVariables().filter((v) => v.ambito === 'proyecto' && v.obl
           <button type="button" class="c-btn c-btn--sec c-btn--peq" data-slot="guardar">Guardar cambios</button>
           <button type="button" class="c-btn c-btn--sec c-btn--peq" data-slot="copiar">Copiar</button>
           <button type="button" class="c-btn c-btn--sec c-btn--peq" data-slot="quitar">Quitar</button>
+        </div>
+        <div class="c-confirmar" data-slot="confirmar" role="group" hidden>
+          <p data-slot="confirmar-texto"></p>
+          <div class="c-acciones">
+            <button type="button" class="c-btn c-btn--peligro c-btn--peq" data-slot="quitar-si">Sí, quitar</button>
+            <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-slot="quitar-no">Cancelar</button>
+          </div>
         </div>
       </div>
     </details>

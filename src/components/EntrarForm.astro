@@ -1,0 +1,49 @@
+---
+// Formulario «Entrar con tu correo» (enlace mágico) reutilizable: hoja del tutor, «Tu cuenta» en Mi progreso y /entrar/.
+// Textos literales de ESPEC §7.1 y §8 (cláusula y casillas). Ninguna casilla viene marcada.
+// modo="consentir": solo cláusula + casilla de consentimiento (sesión abierta sin consentimiento).
+// Comportamiento: src/client/acceso.ts (ganchos data-js="entrar-form" / "consentir-form" y data-slot).
+import '../styles/tutor.css';
+interface Props { id: string; modo?: 'entrar' | 'consentir' }
+const { id, modo = 'entrar' } = Astro.props;
+// Cláusula informativa literal (ESPEC §8). Texto fijo del propio sitio, no entrada del usuario.
+const CLAUSULA = '<strong>Tus datos.</strong> Responsable: Ismael Traba Outes, a título personal. Usamos tu correo para darte acceso y guardamos tu proyecto, tus entregables y tus conversaciones con el tutor para personalizar la ayuda. Para responderte, el tutor envía a Anthropic (Claude) el contenido del paso y tus datos de trabajo <strong>sin tu nombre ni tu correo</strong>. Los datos se alojan en Hostinger. Puedes descargar tus datos, retirar el consentimiento o eliminar tu cuenta en cualquier momento desde «Mi progreso». Solo para mayores de 18 años.';
+const CASILLA_18 = 'Declaro que tengo 18 años o más.';
+const CASILLA_CONSENTIMIENTO = 'Acepto que mis datos se traten para usar el tutor de IA y guardar mi trabajo en mi cuenta, como se explica arriba.';
+---
+{modo === 'entrar' ? (
+  <form class="c-entrar" data-js="entrar-form" aria-label="Entrar con tu correo">
+    <div class="c-entrar__campos" data-slot="campos">
+      <div class="c-entrar__campo">
+        <label for={`${id}-email`}>Correo</label>
+        <input id={`${id}-email`} type="email" name="email" autocomplete="email" inputmode="email" maxlength="190" required />
+      </div>
+      <div class="c-entrar__campo">
+        <label for={`${id}-nombre`}>Nombre <span class="c-entrar__opcional">(opcional)</span></label>
+        <input id={`${id}-nombre`} type="text" name="nombre" autocomplete="given-name" maxlength="160" />
+      </div>
+      <p class="c-entrar__clausula" id={`${id}-clausula`} set:html={CLAUSULA} />
+      <label class="c-casilla">
+        <input type="checkbox" name="mayor18" value="1" required />
+        <span>{CASILLA_18}</span>
+      </label>
+      <label class="c-casilla">
+        <input type="checkbox" name="consentimiento" value="1" required aria-describedby={`${id}-clausula`} />
+        <span>{CASILLA_CONSENTIMIENTO}</span>
+      </label>
+      <p class="c-entrar__error" data-slot="error" role="alert" hidden></p>
+      <button type="submit" class="c-btn c-entrar__enviar">Enviarme el enlace</button>
+    </div>
+    <p class="c-entrar__enviado" data-slot="enviado" role="status" tabindex="-1" hidden>Te hemos enviado un enlace a <strong data-slot="correo"></strong>. Ábrelo en este navegador; caduca en 15 minutos.</p>
+  </form>
+) : (
+  <form class="c-entrar" data-js="consentir-form" aria-label="Consentimiento">
+    <p class="c-entrar__clausula" id={`${id}-clausula`} set:html={CLAUSULA} />
+    <label class="c-casilla">
+      <input type="checkbox" name="consentimiento" value="1" required aria-describedby={`${id}-clausula`} />
+      <span>{CASILLA_CONSENTIMIENTO}</span>
+    </label>
+    <p class="c-entrar__error" data-slot="error" role="alert" hidden></p>
+    <button type="submit" class="c-btn c-entrar__enviar">Continuar</button>
+  </form>
+)}

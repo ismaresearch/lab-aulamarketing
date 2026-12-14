@@ -13,7 +13,7 @@ const cats = [...new Set(prompts.map((p) => categoriaDeCap(p.capitulo)).filter(B
 const nLibro = prompts.filter((p) => !p.es_propuesta).length;
 const nProp = prompts.length - nLibro;
 ---
-<Layout titulo="Biblioteca de prompts" descripcion={`Los ${nLibro} prompts del libro «Desde cero hasta el éxito», filtrables por plan, categoría y herramienta de IA, listos para copiar o abrir en ChatGPT, Claude o Gemini.`} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Prompts' }]} ancho>
+<Layout titulo="Biblioteca de prompts" descripcion={`Los ${nLibro} prompts del libro «Desde cero hasta el éxito», filtrables por plan, categoría y herramienta de IA, listos para copiar y pegar en ChatGPT, Claude o Gemini.`} migas={[{ nombre: 'Inicio', url: '/' }, { nombre: 'Prompts' }]} ancho>
   <header class="c-card c-cabecera-card">
     <p class="c-overline c-overline--primario"><span class="c-dot" aria-hidden="true"></span>Ingeniería de prompts · del libro</p>
     <h1>Biblioteca de prompts</h1>

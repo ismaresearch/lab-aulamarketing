@@ -7,17 +7,17 @@
  */
 :root {
   /* --- colores, modo claro --- */
-  --color-background: #F5F5F7;
+  --color-background: #FBF8F3;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #EFEFF4;
-  --color-text-primary: #1D1D1F;
-  --color-text-secondary: #5B5B63;
-  --color-text-tertiary: #6E6E76;
-  --color-border-subtle: #C7C7CC;
-  --color-border-strong: #8E8E93;
-  --color-primary: #4338CA;
+  --color-surface-muted: #F4EFE8;
+  --color-text-primary: #1F1B16;
+  --color-text-secondary: #4F4539;
+  --color-text-tertiary: #6B6053;
+  --color-border-subtle: #D8CFC3;
+  --color-border-strong: #857A6C;
+  --color-primary: #8B5000;
   --color-on-primary: #FFFFFF;
-  --color-primary-tint: #EEF0FF;
+  --color-primary-tint: #FFE8C7;
   --color-book: #9A3F12;
   --color-on-book: #FFFFFF;
   --color-book-tint: #FCEEE6;
@@ -29,20 +29,24 @@
   --color-variable-empty-bg: #FFF1D6;
   --color-variable-filled-text: #0F5E37;
   --color-variable-filled-bg: #DDF3E6;
-  --color-progress-track: #E5E5EA;
+  --color-progress-track: #E8E0D5;
   /* P6 (piel Stitch «Clear Classroom & Terminal Console») */
-  --color-primary-strong: #3730A3;   /* hover de botón primario · blanco 10,2:1 */
-  --color-surface-sunken: #F3F3F7;   /* paneles anidados dentro de tarjetas */
-  --color-surface-high: #EAEAF0;     /* paneles de segundo nivel / pistas */
+  --color-primary-strong: #6F3F00;   /* hover de botón primario */
+  --color-surface-sunken: #F6F1EA;   /* paneles anidados dentro de tarjetas */
+  --color-surface-high: #EDE6DC;     /* paneles de segundo nivel / pistas */
   --color-book-strong: #7E3410;      /* texto terracota sobre book-tint en tamaños pequeños */
-  --color-nav-active-bg: #4338CA;    /* ítem activo de la barra lateral (texto blanco 7,90:1) */
-  --color-nav-active-text: #FFFFFF;
+  --color-nav-active-bg: #FFE8C7;    /* puerta activa de la barra superior */
+  --color-nav-active-text: #2C1600;
+  /* rediseño 13 dic · «Claro con acento ámbar» (§4 de la especificación) */
+  --color-on-primary-tint: #2C1600;  /* texto sobre el tinte ámbar · 14,4:1 */
+  --color-highlight: #FFF4CC;        /* amarillo claro: solo resalte, nunca fondo de botón */
+  --scrim: rgba(31, 27, 22, .45);    /* velo bajo hojas y paneles superpuestos */
 
   /* --- bloque terminal (igual en claro y oscuro) --- */
   --color-terminal-bg: #0E1116;
   --color-terminal-text: #E6E8EB;
   --color-terminal-muted: #9AA4AF;
-  --color-terminal-index: #7C83FF;
+  --color-terminal-index: #E9B872;
   --color-terminal-variable-empty: #F5B83D;
   --color-terminal-variable-filled: #6EE7A8;
   --color-terminal-border: #2A313B;
@@ -52,7 +56,7 @@
   --color-terminal-ok-bg: #0F2219;   /* aviso «listo» (texto #6EE7A8 11,4:1) */
 
   /* --- cristal (solo navegación) --- */
-  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-bg: rgba(251, 248, 243, 0.86);
   --glass-border: rgba(0, 0, 0, 0.08);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
   --glass-filter: saturate(180%) blur(16px);
@@ -104,7 +108,7 @@
   --progress-height: 8px;
   --sidebar-width: 260px;
   --aside-width: 344px;
-  --content-max: 720px;
+  --content-max: 760px;
   --touch-min: 44px;
 
   /* --- movimiento --- */
@@ -125,18 +129,19 @@
 /* --- modo oscuro (preferencia del sistema o data-tema="oscuro") --- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
-    --color-background: #0B0B0F;
-    --color-surface: #17171D;
-    --color-surface-muted: #1F1F27;
-    --color-text-primary: #F5F5F7;
-    --color-text-secondary: #B4B4BE;
-    --color-text-tertiary: #8E8E99;
-    --color-border-strong: #6B6B76;
-    --color-border-subtle: #2C2C34;
-    --color-primary: #9B9BFF;
-    --color-on-primary: #0B0B0F;
-    --color-primary-tint: #24244A;
+    --color-background: #15120E;
+    --color-surface: #1E1A15;
+    --color-surface-muted: #26211B;
+    --color-text-primary: #EDE1D4;
+    --color-text-secondary: #D2C4B4;
+    --color-text-tertiary: #A89A8A;
+    --color-border-strong: #8A7E70;
+    --color-border-subtle: #3A332B;
+    --color-primary: #FFB95C;
+    --color-on-primary: #462A00;
+    --color-primary-tint: #3D2A0F;
     --color-book: #F2A272;
+    --color-on-book: #2A1206;
     --color-book-tint: #3A2218;
     --color-success: #5FD39A;
     --color-success-tint: #0F2E1F;
@@ -146,14 +151,17 @@
     --color-variable-empty-bg: #3A2A0E;
     --color-variable-filled-text: #7EE2AE;
     --color-variable-filled-bg: #0F2E1F;
-    --color-progress-track: #2C2C34;
-    --color-primary-strong: #B7B7FF;
-    --color-surface-sunken: #1F1F27;
-    --color-surface-high: #2A2A33;
+    --color-progress-track: #3A332B;
+    --color-primary-strong: #FFD08F;
+    --color-surface-sunken: #26211B;
+    --color-surface-high: #302A22;
     --color-book-strong: #F2A272;
-    --color-nav-active-bg: #24244A;
-    --color-nav-active-text: #F5F5F7;
-    --glass-bg: rgba(23, 23, 29, 0.88);
+    --color-nav-active-bg: #3D2A0F;
+    --color-nav-active-text: #FFDDB0;
+    --color-on-primary-tint: #FFDDB0;
+    --color-highlight: #3A3214;
+    --scrim: rgba(0, 0, 0, .55);
+    --glass-bg: rgba(30, 26, 21, 0.88);
     --glass-border: rgba(255, 255, 255, 0.10);
     --shadow-card: none;
   }

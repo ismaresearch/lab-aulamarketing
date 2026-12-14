@@ -45,7 +45,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Plan
         <select data-filtro="objetivo"><option value="">Cualquiera</option>{objetivosInicio.map((o) => <option value={o.id}>{o.etiqueta}</option>)}</select></label>
     </div>
     <p class="c-meta c-recuento" data-js="recuento" aria-live="polite"></p>
-    <div class="c-grid c-grid--2">{planes.map((p) => <PlanCard plan={p} nivel="h2" />)}</div>
+    <div class="c-grid c-grid--planes">{planes.map((p) => <PlanCard plan={p} nivel="h2" />)}</div>
     <p class="c-estado-vacio" data-js="vacio" hidden>No encontramos <span data-js="vacio-q"></span>. <button type="button" class="c-btn c-btn--sec c-btn--peq" data-js="limpiar">Quitar filtros</button></p>
   </div>
 

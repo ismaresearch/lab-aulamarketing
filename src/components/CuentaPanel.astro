@@ -1,0 +1,36 @@
+---
+// Contenido de «Tu cuenta» en Mi progreso (ESPEC §7.4). Se monta dentro de <section id="cuenta" data-js="cuenta-panel">.
+// Sin sesión: formulario de entrada. Con sesión: correo, estado del guardado en la cuenta, descargar datos,
+// retirar consentimiento, cerrar sesión y eliminar la cuenta con confirmación en línea.
+// Comportamiento: src/client/cuenta.ts. Sin JS solo se ve el formulario (que necesita JS para enviarse).
+import EntrarForm from './EntrarForm.astro';
+import '../styles/tutor.css';
+---
+<div class="c-cuenta" data-js="cuenta-contenido">
+  <p class="c-cuenta__mensaje" data-slot="mensaje" role="status" hidden></p>
+
+  <div data-cuenta-vista="fuera">
+    <EntrarForm id="cuenta-entrar" />
+  </div>
+
+  <div data-cuenta-vista="dentro" hidden>
+    <p class="c-cuenta__email">Has entrado como <strong data-slot="email"></strong></p>
+    <p class="c-cuenta__sync" data-slot="sync" data-estado="" hidden><span class="c-cuenta__luz" aria-hidden="true"></span><span data-slot="sync-txt"></span></p>
+    <div data-slot="consentir" hidden>
+      <EntrarForm id="cuenta-consentir" modo="consentir" />
+    </div>
+    <div class="c-cuenta__acciones">
+      <button type="button" class="c-btn c-btn--sec c-btn--peq" data-slot="descargar">Descargar mis datos</button>
+      <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-slot="retirar">Retirar consentimiento</button>
+      <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-slot="salir">Cerrar sesión</button>
+      <button type="button" class="c-btn c-btn--peligro c-btn--peq" data-slot="eliminar" aria-expanded="false" aria-controls="cuenta-confirmar">Eliminar mi cuenta</button>
+    </div>
+    <div class="c-cuenta__confirmar" id="cuenta-confirmar" data-slot="confirmar" role="group" aria-labelledby="cuenta-confirmar-t" hidden>
+      <p id="cuenta-confirmar-t" tabindex="-1">¿Eliminar tu cuenta? Se borrará todo lo guardado en ella: tu proyecto, tus entregables y tus conversaciones con el tutor. Lo guardado en este navegador no se toca.</p>
+      <div class="c-cuenta__acciones">
+        <button type="button" class="c-btn c-btn--peligro c-btn--peq" data-slot="eliminar-si">Sí, eliminar mi cuenta</button>
+        <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-slot="eliminar-no">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

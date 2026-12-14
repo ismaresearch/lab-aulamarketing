@@ -5,23 +5,24 @@ import '../styles/base.css';
 import site from '../config/site.json';
 import TopBar from '../components/TopBar.astro';
 import TabBar from '../components/TabBar.astro';
-import SideNav from '../components/SideNav.astro';
 import JsonLd from '../components/JsonLd.astro';
+import TutorPanel from '../components/TutorPanel.astro';
 import { abs, recortar, breadcrumbLd, ORG } from '../lib/seo';
-import type { Esquema } from '../components/NavItems';
+import { CLAVE_UI } from '../lib/ui';
 
 interface Props {
   titulo: string;
   descripcion?: string | null;
   jsonLd?: any[];
   migas?: { nombre: string; url?: string }[];
-  esquema?: Esquema | null;
   ancho?: boolean;
   clase?: string;
   noindex?: boolean;
   tipoOg?: string;
+  /** Contexto para el tutor (lo lee su módulo desde los atributos data-tutor-* de <body>). paso = id_seccion del paso. */
+  contextoTutor?: { plan: string; planTitulo: string; paso?: string; pasoN?: number; pasoTitulo?: string };
 }
-const { titulo, descripcion, jsonLd = [], migas, esquema = null, ancho = false, noindex = false, tipoOg = 'website', clase } = Astro.props;
+const { titulo, descripcion, jsonLd = [], migas, ancho = false, noindex = false, tipoOg = 'website', clase, contextoTutor } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = abs(path);
 const desc = recortar(descripcion || site.descripcion);
@@ -30,6 +31,7 @@ const ld = [...jsonLd];
 if (migas && migas.length > 1) ld.push(breadcrumbLd(migas));
 if (path === '/') ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: site.nombre, url: site.url + '/', inLanguage: 'es-ES', publisher: ORG });
 const claveModo = site.storage_key;
+const claveUi = CLAVE_UI;
 ---
 <!doctype html>
 <html lang="es-ES" data-modo="ejemplo">
@@ -47,20 +49,29 @@ const claveModo = site.storage_key;
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content={site.nombre} />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15120E" media="(prefers-color-scheme: dark)" />
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <script is:inline define:vars={{ claveModo }}>
-      try { var s = JSON.parse(localStorage.getItem(claveModo) || '{}'); if (s.modo === 'proyecto') document.documentElement.dataset.modo = 'proyecto'; } catch (e) {}
+    <script is:inline define:vars={{ claveModo, claveUi }}>
+      var h = document.documentElement; h.classList.add('js');
+      try { var s = JSON.parse(localStorage.getItem(claveModo) || '{}'); if (s.modo === 'proyecto') h.dataset.modo = 'proyecto'; } catch (e) {}
+      // «Modo guiado / Ver el plan completo»: primera visita = guiado; sin almacenamiento = todo visible.
+      var g = 'completo'; try { var u = JSON.parse(localStorage.getItem(claveUi) || '{}'); g = u.guia === 'completo' ? 'completo' : 'guiado'; } catch (e) {}
+      h.dataset.guia = g;
     </script>
     {ld.map((d) => <JsonLd datos={d} />)}
   </head>
-  <body>
+  <body
+    data-tutor-plan={contextoTutor?.plan}
+    data-tutor-plan-titulo={contextoTutor?.planTitulo}
+    data-tutor-paso={contextoTutor?.paso}
+    data-tutor-paso-n={contextoTutor?.pasoN}
+    data-tutor-paso-titulo={contextoTutor?.pasoTitulo}
+  >
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <div class="l-app">
-      <SideNav esquema={esquema} />
       <div class="l-col">
         <TopBar />
         <p class="c-alerta" data-js="aviso-almacenamiento" role="status" hidden>Tu navegador no permite guardar datos. Descarga una copia de tu proyecto antes de cerrar.</p>
@@ -68,14 +79,15 @@ const claveModo = site.storage_key;
           <slot />
           <footer class="c-footer">
             <p>Basado en «{site.libro.titulo}» ({site.libro.editorial}, {site.libro.anio}). Licencia {site.libro.licencia}. DOI <a href={site.libro.doi}>{site.libro.doi.replace('https://', '')}</a>.</p>
-            <p>Tus datos se guardan solo en este navegador. <a href="/acerca/">Acerca del libro y del laboratorio</a> · <a href={site.web_principal}>aulamarketing.digital</a> · Iconos: Material Symbols (<a href="/licencias/material-symbols-LICENSE.txt">Apache 2.0</a>)</p>
+            <p>Tus datos se guardan en este navegador (y en tu cuenta, solo si entras con tu correo y lo aceptas). <a href="/acerca/">Acerca del libro y del laboratorio</a> · <a href={site.web_principal}>aulamarketing.digital</a> · Iconos: Material Symbols (<a href="/licencias/material-symbols-LICENSE.txt">Apache 2.0</a>)</p>
           </footer>
         </main>
       </div>
     </div>
     <TabBar />
+    <TutorPanel />
     <div id="anuncios" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="toast" class="c-toast" hidden aria-hidden="true"></div>
-    <script>import '../client/app'; import '../client/piel';</script>
+    <script>import '../client/app'; import '../client/piel'; import '../client/nav'; import '../client/tutor'; import '../client/cuenta';</script>
   </body>
 </html>

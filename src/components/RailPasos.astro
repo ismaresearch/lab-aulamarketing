@@ -1,0 +1,36 @@
+---
+// Rail de pasos del plan en la página de paso (sustituye al índice de la antigua barra lateral).
+// Modo guiado: pastillas numeradas enlazadas (la actual marcada, las completadas con check).
+// Ver el plan completo (y sin JS): lista de pasos con su título, plegable.
+// Ganchos de piel.ts: data-js="paso-hecho" (+ "paso-hecho-txt") y "progreso-plan-pct".
+import Icon from './Icon.astro';
+import { pad2 } from '../lib/texto';
+interface Props { plan: string; titulo: string; url: string; pasos: { n: number; titulo: string; url: string; slug: string }[]; actual: string }
+const { plan, titulo, url, pasos, actual } = Astro.props;
+---
+<nav class="c-rail c-rail--pastillas" aria-label={`Pasos de ${titulo}`}>
+  <a class="c-rail__plan" href={url}>{titulo}</a>
+  <span class="c-rail__pct" data-js="progreso-plan-pct" data-plan={plan} data-total={pasos.length}></span>
+  <ol class="c-rail__pastillas">
+    {pasos.map((p) => (
+      <li><a href={p.url} title={p.titulo} aria-current={p.slug === actual ? 'page' : undefined} data-js="paso-hecho" data-plan={plan} data-paso={p.slug}>
+        <span class="c-rail__num" aria-hidden="true">{p.n}</span><Icon nombre="check" class="c-rail__ok" />
+        <span class="sr-only">Paso {p.n}: {p.titulo}</span><span class="sr-only" data-js="paso-hecho-txt"></span>
+      </a></li>
+    ))}
+  </ol>
+</nav>
+<details class="c-details c-rail c-rail--lista">
+  <summary><Icon nombre="lista" /><span>Pasos de {titulo}</span><span class="c-rail__pct" data-js="progreso-plan-pct" data-plan={plan} data-total={pasos.length}></span></summary>
+  <nav class="c-details__body" aria-label={`Lista de pasos de ${titulo}`}>
+    <ol class="c-rail__lista">
+      {pasos.map((p) => (
+        <li><a href={p.url} aria-current={p.slug === actual ? 'page' : undefined} data-js="paso-hecho" data-plan={plan} data-paso={p.slug}>
+          <span class="c-rail__marca" aria-hidden="true"></span><span class="c-rail__n">{pad2(p.n)}.</span> <span class="c-rail__t">{p.titulo}</span>
+          <span class="sr-only" data-js="paso-hecho-txt"></span>
+        </a></li>
+      ))}
+    </ol>
+    <a class="c-enlace-flecha" href={url}>Portada del plan <Icon nombre="flecha" /></a>
+  </nav>
+</details>

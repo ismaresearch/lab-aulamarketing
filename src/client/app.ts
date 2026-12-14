@@ -23,11 +23,12 @@ function iniciarCopias() {
       anunciar('Copia descargada');
     }),
   );
-  document.querySelectorAll<HTMLInputElement>('[data-js="cargar-copia"]').forEach((inp) =>
-    inp.addEventListener('change', async () => {
+  // «Cargar una copia»: confirmación en línea (sin confirm()) dentro del mismo aviso de almacenamiento
+  document.querySelectorAll<HTMLInputElement>('[data-js="cargar-copia"]').forEach((inp) => {
+    const caja = inp.closest<HTMLElement>('[data-js="almacenamiento"]')?.querySelector<HTMLElement>('[data-js="cargar-confirmar"]') ?? null;
+    const cargar = async () => {
       const f = inp.files?.[0];
       if (!f) return;
-      if (!confirm('Cargar una copia sustituye los datos guardados en este navegador. ¿Continuar?')) { inp.value = ''; return; }
       try {
         const msg = await importarCopia(f);
         anunciar(msg);
@@ -36,8 +37,16 @@ function iniciarCopias() {
         anunciar(e?.message || 'No se ha podido cargar la copia.');
       }
       inp.value = '';
-    }),
-  );
+    };
+    inp.addEventListener('change', () => {
+      if (!inp.files?.[0]) return;
+      if (!caja) { cargar(); return; }
+      caja.hidden = false;
+      caja.querySelector<HTMLButtonElement>('[data-js="cargar-si"]')?.focus();
+    });
+    caja?.querySelector('[data-js="cargar-si"]')?.addEventListener('click', async () => { caja.hidden = true; await cargar(); });
+    caja?.querySelector('[data-js="cargar-no"]')?.addEventListener('click', () => { caja.hidden = true; inp.value = ''; anunciar('Carga cancelada'); });
+  });
 }
 
 function iniciarTerminos() {
