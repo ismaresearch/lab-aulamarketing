@@ -6,6 +6,7 @@ interface Props { videos: Video[]; textoGenerico?: string; titulo?: string }
 const { videos, textoGenerico = 'Estamos grabando el vídeo de este paso en la videoteca de aulamarketing.digital.', titulo } = Astro.props;
 const vids = videos.filter((v) => v.tipo === 'vídeo');
 const arts = videos.filter((v) => v.tipo === 'artículo');
+// Al alumno no se le enseñan las notas internas de planificación (qué se grabará, con qué herramientas): solo el aviso neutro.
 ---
 <section class="c-video-sec" aria-label="Vídeo">
   <div class="c-video">
@@ -15,11 +16,9 @@ const arts = videos.filter((v) => v.tipo === 'artículo');
     </div>
     <div class="c-video__txt">
       <p class="c-video__chips"><span class="c-chip c-chip--proyecto">Vídeo · próximamente</span>{titulo && <span class="c-meta">{titulo}</span>}</p>
-      {vids.length ? vids.map((v) => (
-        <p class="c-video__desc"><strong>Vídeo previsto:</strong> {v.mostrar}{v.herramientas && <> <br /><span class="c-meta">Herramientas: {v.herramientas}</span></>}</p>
-      )) : <p class="c-video__desc">{textoGenerico}</p>}
+      <p class="c-video__desc">{vids.length ? 'Vídeo de este paso: próximamente.' : textoGenerico}</p>
       <a class="c-enlace-flecha" href={site.videoteca_url}>Ir a la videoteca <Icon nombre="externo" /></a>
     </div>
   </div>
-  {arts.map((a) => <p class="c-meta c-video__art"><strong>Artículo previsto en aulamarketing.digital:</strong> {a.mostrar} <span class="c-chip">Próximamente</span></p>)}
+  {arts.length > 0 && <p class="c-meta c-video__art">Artículo relacionado en aulamarketing.digital: próximamente.</p>}
 </section>

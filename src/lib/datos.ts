@@ -773,7 +773,12 @@ function construirPaso(cap: any, sid: string, tituloDef: string | undefined, n: 
     for (const ap of x.apartados || []) texto.push({ titulo: ap.titulo, numero: ap.id.split('-s')[1], texto: ap.texto || '', resumen: resumenDe(resumenPorSeccion.get(ap.id)) });
   }
   const ps = cap.prompts.filter((p: any) => pertenece(p.id_seccion)).map((p: any) => prompts.get(p.id)!).filter(Boolean);
-  ps.forEach((p: Prompt) => { if (!p.paso_url) p.paso_url = url; });
+  ps.forEach((p: Prompt) => {
+    if (!p.paso_url) p.paso_url = url;
+    // la propuesta copiable de un prompt descrito se pinta en este mismo paso (debajo de él): su «Ver el paso del libro» lleva aquí
+    const pr = !p.copiable && p.propuesta ? prompts.get(p.propuesta) : undefined;
+    if (pr && !pr.paso_url) pr.paso_url = url;
+  });
   // herramientas
   const tools: ToolRef[] = [];
   const vistos = new Set<string>();
