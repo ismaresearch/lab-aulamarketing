@@ -153,7 +153,7 @@ const nGuardar = hayHacer ? 3 : 2;
       <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">{nGuardar}</span>{FASES[2]}</h2>
       {hayCaja && <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={idsCopiables} n={paso.n} nivel="h3" />}
       <div class="c-completar" data-js="completar">
-        <p class="c-completar__estado" data-js="completar-estado" hidden><Icon nombre="check-circulo" />Completado ✓</p>
+        <p class="c-completar__estado" data-js="completar-estado" hidden>Completado ✓</p>
         <button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug}>Marcar paso como completado</button>
       </div>
     </section>

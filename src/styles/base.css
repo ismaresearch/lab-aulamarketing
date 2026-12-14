@@ -700,9 +700,8 @@ details.c-rail--lista > summary::after { margin-left: var(--space-2); }
 .c-fase__bloque > .c-headline { margin-bottom: var(--space-3); }
 /* «Marcar paso como completado» / «Completado ✓» + «Marcar como pendiente» */
 .c-completar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.c-completar__estado { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 600 .9375rem/1.2 var(--font-sans); color: var(--color-success); }
+.c-completar__estado { margin: 0; font: 600 .9375rem/1.2 var(--font-sans); color: var(--color-success); }
 .c-completar__estado[hidden] { display: none; }
-.c-completar__estado .c-icon { width: 20px; height: 20px; }
 .c-fase .c-card, .c-fase .c-prompt { margin-bottom: 0; }
 .c-fase__bloque > .c-prompt + .c-prompt, .c-fase__bloque > * + .c-prompt, .c-fase__bloque > .c-prompt + * { margin-top: var(--space-5); }
 /* vídeo «Próximamente» */
