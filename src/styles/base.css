@@ -75,68 +75,69 @@ code { font-family: var(--font-mono); font-size: .9em; }
 .c-dot--terminal { background: var(--color-terminal-variable-filled); }
 
 /* barra superior fija (cristal) · «Puertas siempre visibles»
-   < 720 px: dos filas (marca + acciones / selector de modo) · 720–1023: una fila · ≥ 1024: puertas visibles + buscador */
+   < 1024 px: una fila con marca · «+» · Tutor · cuenta (buscador, modo y navegación secundaria en el panel «+»)
+   ≥ 1024 px: marca, puertas, buscador (lupa hasta 1199 px), selector de modo, «Más», Tutor y cuenta */
 .c-brand__trazo { fill: var(--color-on-primary); }
 .c-topbar {
-  position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto;
-  grid-template-areas: "marca lupa mas tutor cuenta" "modo modo modo modo modo";
-  align-items: center; gap: var(--space-2) 6px; padding: var(--space-2) var(--space-4);
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: var(--space-2) var(--space-4);
   background: var(--glass-bg); backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); border-bottom: 1px solid var(--glass-border);
 }
-.c-topbar__brand { grid-area: marca; flex: none; }
+.c-topbar__brand { flex: 0 1 auto; margin-right: auto; }
 .c-topbar__brand .c-brand__sub { display: none; }
-.c-topbar__puertas { display: none; }
-.c-topbar__lupa { grid-area: lupa; }
-.c-topbar .c-mas { grid-area: mas; }
-.c-topbar .c-tutor-btn { grid-area: tutor; }
-.c-topbar .c-cuenta-btn { grid-area: cuenta; }
-.c-topbar .c-mode { grid-area: modo; justify-self: center; }
 /* botón de icono */
 .c-icobtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-pill); border: 0; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .c-icobtn:hover, .c-icobtn[aria-expanded="true"] { background: var(--color-surface-high); color: var(--color-text-primary); }
 .c-icobtn .c-icon { width: 22px; height: 22px; }
-/* buscador: en estrecho se despliega bajo la barra; sin JS se muestra siempre */
+/* solo escritorio: en estrecho viven en el panel «+» */
+.c-topbar__puertas, .c-topbar__lupa, .c-topbar > .c-mode { display: none; }
+/* buscador de la barra (escritorio): entre 1024 y 1199 px se despliega bajo la barra con la lupa; sin JS ocupa su propia fila */
 .c-topbar__buscar { display: none; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface); border: 1px solid var(--color-border-strong); color: var(--color-text-secondary); }
 .c-topbar__buscar .c-icon { width: 20px; height: 20px; }
-.c-topbar__buscar input[type="search"] { border: 0; background: transparent; min-height: 0; padding: 0; width: 100%; outline: 0; font: var(--text-callout); color: var(--color-text-primary); }
-.c-topbar__buscar:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.c-topbar__buscar[data-abierto="true"] { display: flex; position: absolute; left: var(--space-4); right: var(--space-4); top: calc(100% + var(--space-2)); height: 48px; box-shadow: var(--shadow-raised); }
-/* sin JS: el buscador ocupa su propia fila */
-html:not(.js) .c-topbar__lupa { display: none; }
-html:not(.js) .c-topbar { grid-template-areas: "marca lupa mas tutor cuenta" "modo modo modo modo modo" "buscar buscar buscar buscar buscar"; flex-wrap: wrap; }
-html:not(.js) .c-topbar__buscar { display: flex; grid-area: buscar; order: 99; flex: 1 1 100%; }
-/* «Más» */
-.c-mas { position: relative; flex: none; }
-.c-mas__btn { list-style: none; display: inline-flex; align-items: center; gap: 2px; height: 40px; padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-pill); color: var(--color-text-primary); font: 500 .9375rem/1 var(--font-sans); cursor: pointer; user-select: none; }
-.c-mas__btn::-webkit-details-marker { display: none; }
-.c-mas__btn .c-icon { width: 20px; height: 20px; color: var(--color-text-secondary); transition: transform var(--dur-state) var(--ease-standard); }
-.c-mas__btn:hover, .c-mas[open] > .c-mas__btn { background: var(--color-surface-high); }
-.c-mas[open] > .c-mas__btn .c-icon { transform: rotate(180deg); }
-.c-mas__panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: max-content; min-width: 248px; max-width: calc(100vw - 2 * var(--space-4)); background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); padding: 6px; }
-@media (max-width: 719px) { .c-mas { position: static; } .c-mas__panel { right: var(--space-3); top: 54px; } } /* anclado a la barra: no se sale por la izquierda */
+.c-topbar__buscar input[type="search"], .c-mas__buscar input[type="search"] { border: 0; background: transparent; min-height: 0; padding: 0; width: 100%; outline: 0; font: var(--text-callout); color: var(--color-text-primary); }
+.c-topbar__buscar:focus-within, .c-mas__buscar:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* «+» (móvil) / «Más ▾» (escritorio): un solo componente, panel en popover */
+.c-mas { flex: none; }
+.c-mas__btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-primary); font: 500 .9375rem/1 var(--font-sans); cursor: pointer; user-select: none; }
+.c-mas__btn .c-mas__suma { width: 28px; height: 28px; }
+.c-mas__txt, .c-mas__btn .c-mas__flecha { display: none; }
+.c-mas__btn:hover, .c-mas__btn[aria-expanded="true"] { background: var(--color-surface-high); }
+.c-mas__panel {
+  display: none; position: fixed; inset: auto; top: 64px; right: var(--space-3); margin: 0; z-index: 40;
+  width: min(22.5rem, calc(100vw - 2 * var(--space-3))); max-height: calc(100dvh - 80px); overflow: auto;
+  background: var(--color-surface); color: var(--color-text-primary); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); padding: 6px;
+}
+.c-mas__panel:popover-open { display: block; }
+.c-mas__panel[data-abierto="true"] { display: block; } /* reserva para navegadores sin Popover API (nav.ts) */
+.c-mas__panel:focus { outline: 0; }
+.c-mas__movil { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-3); margin-bottom: 6px; border-bottom: 1px solid var(--color-border-subtle); }
+.c-mas__buscar { display: flex; align-items: center; gap: var(--space-2); height: var(--input-height); padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface); border: 1px solid var(--color-border-strong); color: var(--color-text-secondary); }
+.c-mas__buscar .c-icon { width: 20px; height: 20px; }
+.c-mas__movil .c-mode { display: flex; }
+.c-mas__movil .c-mode button { flex: 1 1 0; justify-content: center; min-height: var(--touch-min); }
+.c-mas__movil .c-mode .c-mode__largo { display: inline; }
+.c-mas__movil .c-mode .c-mode__corto { display: none; }
 .c-mas__panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .c-mas__item { display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch-min); padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--color-text-primary); text-decoration: none; font: 500 .9375rem/1.2 var(--font-sans); }
 .c-mas__item .c-icon { width: 20px; height: 20px; color: var(--color-text-secondary); }
 .c-mas__item:hover { background: var(--color-surface-sunken); }
 .c-mas__item[aria-current="page"] { background: var(--color-nav-active-bg); color: var(--color-nav-active-text); font-weight: 600; }
 .c-mas__item[aria-current="page"] .c-icon { color: currentColor; }
-/* Tutor y cuenta (ganchos del módulo del tutor) */
-.c-tutor-btn { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: 40px; padding: 0 var(--space-4) 0 14px; border-radius: var(--radius-pill); border: 0; background: var(--color-primary-tint); color: var(--color-on-primary-tint); font: 600 .9375rem/1 var(--font-sans); cursor: pointer; }
-.c-tutor-btn:hover { box-shadow: inset 0 0 0 1.5px var(--color-primary); }
+/* Tutor y cuenta (ganchos del módulo del tutor). Tutor: borde fuerte (≥3:1 con la barra) y texto ámbar, distinto de la puerta activa */
+.c-tutor-btn { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: var(--touch-min); padding: 0 var(--space-4) 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-primary); font: 600 .9375rem/1 var(--font-sans); cursor: pointer; }
+.c-tutor-btn:hover { border-color: var(--color-primary); background: var(--color-surface-sunken); }
 html:not(.js) .c-tutor-btn { display: none; } /* el tutor necesita JS */
 .c-tutor-btn__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); flex: none; }
-.c-cuenta-btn { display: inline-flex; align-items: center; flex: none; height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); color: var(--color-text-primary); text-decoration: none; font: 600 .9375rem/1 var(--font-sans); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.c-cuenta-btn { display: inline-flex; align-items: center; flex: none; height: var(--touch-min); padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); color: var(--color-text-primary); text-decoration: none; font: 600 .9375rem/1 var(--font-sans); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 .c-cuenta-btn:hover { background: var(--color-surface-high); text-decoration: none; }
 @media (max-width: 419px) {
-  .c-topbar { padding: var(--space-2) var(--space-3); column-gap: 2px; }
-  .c-mas__btn { padding: 0 6px 0 10px; }
+  .c-topbar { padding: var(--space-2) var(--space-3); gap: 4px; }
   .c-tutor-btn { padding: 0 12px 0 10px; }
   .c-cuenta-btn { padding: 0 12px; }
+  .c-topbar .c-brand { gap: var(--space-2); }
   .c-topbar .c-brand__logo svg { width: 28px; height: 28px; }
 }
 @media (min-width: 720px) {
-  .c-topbar { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-6); }
-  .c-topbar__brand { margin-right: auto; }
+  .c-topbar { gap: var(--space-2); padding: var(--space-2) var(--space-6); }
 }
 @media (min-width: 1024px) {
   .c-topbar { padding: 10px var(--space-6); gap: var(--space-2); }
@@ -145,10 +146,23 @@ html:not(.js) .c-tutor-btn { display: none; } /* el tutor necesita JS */
   .c-puerta { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-pill); color: var(--color-text-secondary); text-decoration: none; font: 500 .9375rem/1 var(--font-sans); white-space: nowrap; }
   .c-puerta:hover { background: var(--color-surface-high); color: var(--color-text-primary); text-decoration: none; }
   .c-puerta[aria-current="page"] { background: var(--color-nav-active-bg); color: var(--color-nav-active-text); font-weight: 600; }
-  .c-topbar__brand { margin-right: 0; }
-  .c-topbar__lupa { margin-left: auto; }
+  .c-topbar__brand { flex: none; margin-right: 0; }
+  .c-topbar__lupa { display: inline-flex; margin-left: auto; }
+  .c-topbar > .c-mode { display: inline-flex; }
   .c-topbar .c-mode .c-mode__largo { display: none; }
   .c-topbar .c-mode .c-mode__corto { display: inline; }
+  .c-topbar__buscar[data-abierto="true"] { display: flex; position: absolute; left: var(--space-4); right: var(--space-4); top: calc(100% + var(--space-2)); height: 48px; box-shadow: var(--shadow-raised); }
+  html:not(.js) .c-topbar__lupa { display: none; }
+  html:not(.js) .c-topbar { flex-wrap: wrap; }
+  html:not(.js) .c-topbar__buscar { display: flex; order: 99; flex: 1 1 100%; }
+  /* «Más ▾»: texto y flecha; el panel solo lleva la navegación secundaria */
+  .c-mas__btn { width: auto; height: 40px; padding: 0 var(--space-2) 0 var(--space-3); }
+  .c-mas__btn .c-mas__suma { display: none; }
+  .c-mas__txt { display: inline; }
+  .c-mas__btn .c-mas__flecha { display: inline-block; width: 20px; height: 20px; color: var(--color-text-secondary); transition: transform var(--dur-state) var(--ease-standard); }
+  .c-mas__btn[aria-expanded="true"] .c-mas__flecha { transform: rotate(180deg); }
+  .c-mas__panel { width: max-content; min-width: 248px; max-width: calc(100vw - 2 * var(--space-4)); right: 120px; }
+  .c-mas__movil { display: none; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .c-topbar .c-mode .c-icon { display: none; }
