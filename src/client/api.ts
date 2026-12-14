@@ -155,4 +155,30 @@ export async function api<T = unknown>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE'
   throw new ErrorApi(r.status, codigo, mensaje, datos);
 }
 
+// ---------- verificación del alumno con el servidor ----------
+// El consentimiento manda en el servidor: antes de sincronizar o abrir el chat se comprueba GET /auth/yo
+// una vez por carga de página (y de nuevo si han pasado 10 minutos), por si se retiró en otro navegador.
+let verificado = 0;
+let verificando: Promise<Alumno | null> | null = null;
+export function refrescarAlumno(forzar = false): Promise<Alumno | null> {
+  if (!haySesion()) return Promise.resolve(null);
+  if (!forzar && verificado && Date.now() - verificado < 600000) return Promise.resolve(alumnoGuardado());
+  if (verificando) return verificando;
+  verificando = api<{ alumno: Alumno }>('GET', '/auth/yo')
+    .then((r) => {
+      verificado = Date.now();
+      const antes = alumnoGuardado();
+      if (!antes || JSON.stringify(antes) !== JSON.stringify(r.alumno)) guardarAlumno(r.alumno);
+      return r.alumno;
+    })
+    .catch((e) => {
+      if (comoError(e).status === 401) return null; // api() ya ha cerrado la sesión local
+      throw e;
+    })
+    .finally(() => {
+      verificando = null;
+    });
+  return verificando;
+}
+
 export const comoError = (e: unknown): ErrorApi => (e instanceof ErrorApi ? e : new ErrorApi(0, 'red', MENSAJES.red));

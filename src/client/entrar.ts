@@ -1,7 +1,7 @@
 // /entrar/ (ESPEC §7.2): canjea el enlace mágico (#t=<64 hex>), guarda la sesión, registra el consentimiento
 // pendiente, sube el estado local a la cuenta y vuelve a la página desde la que se pidió el enlace.
 import { api, comoError, guardarSesion, guardarAlumno, type Alumno } from './api';
-import { iniciarEntrarForm, leerAcceso, borrarAcceso, volverSeguro } from './acceso';
+import { iniciarEntrarForm, leerAcceso, accesoPara, borrarAcceso, volverSeguro } from './acceso';
 import { nubeActiva, esperarNube } from './nube';
 
 const raiz = document.querySelector<HTMLElement>('[data-js="entrar"]');
@@ -15,6 +15,21 @@ function ver(nombre: 'comprobando' | 'exito' | 'formulario', texto?: string) {
   }
 }
 
+function ofrecerReintento(t: string) {
+  const motivo = raiz?.querySelector<HTMLElement>('[data-slot="motivo"]');
+  if (!motivo || motivo.parentElement?.querySelector('[data-js="reintentar"]')) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'c-btn c-btn--peq';
+  b.dataset.js = 'reintentar';
+  b.textContent = 'Reintentar';
+  b.addEventListener('click', () => {
+    b.remove();
+    void canjear(t);
+  });
+  motivo.insertAdjacentElement('afterend', b);
+}
+
 async function canjear(t: string) {
   ver('comprobando');
   let alumno: Alumno;
@@ -25,10 +40,13 @@ async function canjear(t: string) {
   } catch (e) {
     const err = comoError(e);
     ver('formulario', err.codigo === 'token_invalido' ? 'El enlace no es válido. Pide otro.' : err.message);
+    // Fallo de red o del servidor: el enlace sigue sin usar, así que se puede reintentar sin pedir otro.
+    if (err.status === 0 || err.status >= 500) ofrecerReintento(t);
     return;
   }
-  const acceso = leerAcceso();
-  const volver = volverSeguro(acceso?.volver);
+  const volver = volverSeguro(leerAcceso()?.volver);
+  const acceso = accesoPara(alumno.email); // solo si se pidió en este navegador para este mismo correo
+  if (!acceso) borrarAcceso();
   if (acceso?.consentimiento) {
     try {
       const r = await api<{ alumno: Alumno }>('PUT', '/perfil', { consentimiento_rgpd: true, ...(acceso.nombre ? { nombre: acceso.nombre } : {}) });

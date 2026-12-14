@@ -4,7 +4,16 @@
 import { api, comoError, guardarAlumno, leerLocal, escribirLocal, borrarLocal, type Alumno } from './api';
 
 export const CLAVE_ACCESO = 'lab-aulamarketing:acceso';
-export interface Acceso { consentimiento: true; mayor18: true; fecha: string; volver: string | null; nombre?: string }
+export interface Acceso { consentimiento: true; mayor18: true; fecha: string; volver: string | null; nombre?: string; email?: string }
+
+/** Lo aceptado al pedir el enlace solo vale para ese correo y durante 30 minutos (el enlace caduca a los 15). */
+export function accesoPara(email: string): Acceso | null {
+  const a = leerAcceso();
+  if (!a || !a.email || a.email.toLowerCase() !== email.toLowerCase()) return null;
+  const t = Date.parse(a.fecha);
+  if (!Number.isFinite(t) || Date.now() - t > 30 * 60 * 1000) return null;
+  return a;
+}
 
 export const leerAcceso = () => leerLocal<Acceso | null>(CLAVE_ACCESO, null);
 export const borrarAcceso = () => borrarLocal(CLAVE_ACCESO);
@@ -42,7 +51,7 @@ export function iniciarEntrarForm(form: HTMLFormElement) {
     boton.disabled = true;
     try {
       await api('POST', '/auth/solicitar-enlace', { email, ...(nombre ? { nombre } : {}) }, { auth: false });
-      const acceso: Acceso = { consentimiento: true, mayor18: true, fecha: new Date().toISOString(), volver: location.pathname.startsWith('/entrar') ? null : aqui(), ...(nombre ? { nombre } : {}) };
+      const acceso: Acceso = { consentimiento: true, mayor18: true, fecha: new Date().toISOString(), volver: location.pathname.startsWith('/entrar') ? null : aqui(), email, ...(nombre ? { nombre } : {}) };
       escribirLocal(CLAVE_ACCESO, acceso);
       slot(enviado, 'correo')!.textContent = email;
       campos.hidden = true;

@@ -8,7 +8,7 @@
 // - No hidrata ni fusiona desde la nube (multi-dispositivo no decidido). «Borrar mis datos de este navegador»
 //   (borrarTodo) no se replica: la cuenta se elimina desde «Mi progreso».
 import { leer, suscribir, type Estado } from './estado';
-import { api, comoError, haySesion, alumnoGuardado, leerLocal, escribirLocal, EVENTO_CUENTA } from './api';
+import { api, comoError, haySesion, alumnoGuardado, leerLocal, escribirLocal, refrescarAlumno, EVENTO_CUENTA } from './api';
 
 export const CLAVE_NUBE = 'lab-aulamarketing:nube';
 export type EstadoNube = 'inactiva' | 'pendiente' | 'guardado' | 'error';
@@ -132,6 +132,16 @@ export async function procesar(): Promise<void> {
   window.clearTimeout(reintento);
   corriendo = true;
   notificar();
+  // El servidor es quien dice si hay consentimiento (puede haberse retirado en otro navegador).
+  try {
+    await refrescarAlumno();
+  } catch {
+    corriendo = false;
+    fallo = true;
+    notificar();
+    reintento = window.setTimeout(() => void procesar(), 30000);
+    return;
+  }
   while (p.cola.length && nubeActiva()) {
     const op = p.cola[0];
     enVuelo = op;

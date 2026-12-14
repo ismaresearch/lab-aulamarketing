@@ -315,7 +315,7 @@ label.c-btn:focus-within { outline: 2px solid var(--color-primary); outline-offs
 .c-chips button:hover { border-color: var(--color-primary); }
 .c-chips button[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
 .c-chips__n { font: 600 .6875rem/1 var(--font-mono); background: rgba(133, 122, 108, .18); border-radius: var(--radius-pill); padding: 3px 7px; }
-.c-chips button[aria-pressed="true"] .c-chips__n { background: rgba(255, 255, 255, .22); }
+.c-chips button[aria-pressed="true"] .c-chips__n { background: rgba(0, 0, 0, .22); }
 .c-chips__n--prox { font-family: var(--font-sans); }
 .c-pestanas { display: flex; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--color-border-subtle); margin-bottom: var(--space-4); }
 .c-pestanas::-webkit-scrollbar { display: none; }

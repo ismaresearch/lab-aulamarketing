@@ -4,7 +4,8 @@
 // bloques de código ``` como <pre><code>. En línea: **negrita**, *cursiva*, `código`,
 // [texto](url) solo si la url es http/https (target="_blank", rel="noopener noreferrer"); si no, queda el texto.
 
-const INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*(?=\S)([\s\S]*?\S)\*\*|\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|\*(?=[^\s*])([^*\n]*?[^\s*])\*/g;
+// Tiras de comillas invertidas de 1 a 3 (evita coste explosivo con tiras largas) y URLs con paréntesis equilibrados de un nivel.
+const INLINE = /(`{1,3})([\s\S]*?[^`])\1(?!`)|\*\*(?=\S)([\s\S]*?\S)\*\*|\[([^\]\n]+)\]\(\s*<?([^()\s>]+(?:\([^()\s]*\)[^()\s>]*)*)>?(?:\s+"[^"]*")?\s*\)|\*(?=[^\s*])([^*\n]*?[^\s*])\*/g;
 
 function urlSegura(u: string): string | null {
   try {

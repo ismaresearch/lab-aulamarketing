@@ -2,7 +2,7 @@
 // Vistas: «cargando» · «entrar» (sin sesión) · «consentir» (sesión sin consentimiento) · «chat».
 // Hilos: un conversacion_id por clave «plan|id_seccion» (o «plan|» sin paso) en lab-aulamarketing:tutor.
 // Contrato: POST /tutor/mensaje {plan (slug), paso? (id_seccion), conversacion_id?, mensaje} · GET /tutor/conversacion/{id}.
-import { api, comoError, haySesion, alumnoGuardado, guardarAlumno, leerLocal, escribirLocal, CLAVE_TUTOR, EVENTO_CUENTA, MENSAJES, type Alumno } from './api';
+import { api, comoError, haySesion, alumnoGuardado, leerLocal, escribirLocal, CLAVE_TUTOR, EVENTO_CUENTA, MENSAJES, type Alumno, refrescarAlumno } from './api';
 import { iniciarEntrarForm, iniciarConsentirForm } from './acceso';
 import { renderizarMarkdown } from './markdown';
 import { nubeActiva } from './nube';
@@ -75,17 +75,17 @@ async function decidir(msg: string | null = null) {
     return;
   }
   let a: Alumno | null = alumnoGuardado();
-  if (!a) {
-    vista('cargando');
-    try {
-      a = (await api<{ alumno: Alumno }>('GET', '/auth/yo')).alumno;
-      guardarAlumno(a);
-    } catch (e) {
-      const err = comoError(e);
-      if (err.status !== 401) aviso(err.message);
-      return; // con 401 el aviso de cuenta vuelve a pintar la hoja
+  if (!a) vista('cargando');
+  try {
+    // Se comprueba con el servidor (una vez por carga o cada 10 min) por si el consentimiento cambió en otro sitio.
+    a = (await refrescarAlumno()) ?? null;
+  } catch (e) {
+    if (!a) {
+      aviso(comoError(e).message);
+      return;
     }
   }
+  if (!a) return; // con 401 el aviso de cuenta vuelve a pintar la hoja
   if (!a.consentimiento_rgpd) {
     $('tutor-email').textContent = a.email;
     vista('consentir');
@@ -141,6 +141,7 @@ function anadir(quien: 'alumno' | 'tutor', texto: string) {
     copiar.type = 'button';
     copiar.className = 'c-tutor__copiar';
     copiar.textContent = 'Copiar';
+    copiar.setAttribute('aria-label', 'Copiar respuesta del tutor');
     copiar.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(texto);
@@ -194,6 +195,8 @@ function pintarContador(n?: number) {
 async function cargarHistorial(id: number, clave: string) {
   const lista = $('tutor-mensajes');
   lista.setAttribute('aria-busy', 'true');
+  // El historial se pinta sin anunciarlo entero; la región viva vuelve a activarse al terminar.
+  lista.setAttribute('aria-live', 'off');
   try {
     const r = await api<Conversacion>('GET', `/tutor/conversacion/${encodeURIComponent(String(id))}`);
     if (clave !== claveActual) return;
@@ -204,6 +207,7 @@ async function cargarHistorial(id: number, clave: string) {
     else if (err.status !== 401 && clave === claveActual) nota(err.message, true);
   } finally {
     lista.removeAttribute('aria-busy');
+    lista.setAttribute('aria-live', 'polite');
   }
 }
 
