@@ -151,7 +151,7 @@ const nGuardar = hayHacer ? 3 : 2;
 
     <section class="c-fase" id="fase-3" aria-labelledby="fase-3-t">
       <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">{nGuardar}</span>{FASES[2]}</h2>
-      {hayCaja && <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={paso.prompts.map((p) => p.id)} n={paso.n} nivel="h3" />}
+      {hayCaja && <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={idsCopiables} n={paso.n} nivel="h3" />}
       <div class="c-acciones"><button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug} aria-pressed="false">Marcar paso como completado</button></div>
     </section>
   </div>
