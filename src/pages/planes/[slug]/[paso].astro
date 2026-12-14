@@ -10,7 +10,7 @@ import SaveDeliverable from '../../../components/SaveDeliverable.astro';
 import Pendiente from '../../../components/Pendiente.astro';
 import Icon from '../../../components/Icon.astro';
 import RailPasos from '../../../components/RailPasos.astro';
-import { getPlanes, variablesDe, type Plan, type Paso } from '../../../lib/datos';
+import { getPlanes, getPrompt, variablesDe, type Plan, type Paso } from '../../../lib/datos';
 import { pad2 } from '../../../lib/texto';
 import { abs, LIBRO, recortar } from '../../../lib/seo';
 export function getStaticPaths() {
@@ -34,10 +34,18 @@ const cadenasDelPaso = plan.cadenas.filter((c) => c.nodos.some((n) => paso.promp
 // variables de proyecto que usan los prompts de este paso (columna «Tu proyecto»)
 const varsProyecto = [...new Map(paso.prompts.flatMap((p) => variablesDe(p)).filter((v) => v.ambito === 'proyecto').map((v) => [v.id, v])).values()];
 const ejemploAbierto = paso.es_ejemplo;
-// ¿tiene la fase 2 algo propio? (prompts, ejemplo del libro o herramientas)
 const hayEjemplo = paso.entregables.length > 0 || paso.salidas_libro.length > 0 || paso.figuras.length > 0;
-const hayTarea = paso.prompts.length > 0 || hayEjemplo || paso.herramientas.length > 0;
+// prompts que se pueden copiar en este paso (los descritos en el libro cuentan por su propuesta copiable, si la hay)
+const idsCopiables = paso.prompts.flatMap((p) => (p.copiable ? [p.id] : p.propuesta && getPrompt(p.propuesta) ? [p.propuesta] : []));
+// Fases según el contenido real del paso:
+// · «¿Qué puedo hacer?» solo si hay algo que hacer (prompts, variables de proyecto, ejemplo del libro, cadenas o herramientas);
+// · en «Guardar en mi proyecto», la caja de entregable solo si hay prompts copiables o algún entregable del libro en este paso;
+//   «Marcar paso como completado» siempre. La numeración visible se recalcula; los id (#fase-1/2/3) se mantienen por tipo.
+const hayHacer = paso.prompts.length > 0 || varsProyecto.length > 0 || hayEjemplo || cadenasDelPaso.length > 0 || paso.herramientas.length > 0;
+const hayCaja = idsCopiables.length > 0 || paso.entregables.length > 0;
 const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proyecto'];
+const nHacer = 2;
+const nGuardar = hayHacer ? 3 : 2;
 ---
 <Layout titulo={`${paso.titulo} · ${plan.titulo}`} descripcion={desc} jsonLd={ld} tipoOg="article"
   contextoTutor={{ plan: plan.slug, planTitulo: plan.titulo, paso: paso.id_seccion, pasoN: paso.n, pasoTitulo: paso.titulo }}
@@ -102,8 +110,9 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
       <VideoSlot videos={paso.videos} titulo={`Capítulo ${pad2(plan.capitulo)}`} />
     </section>
 
+    {hayHacer && (
     <section class="c-fase" id="fase-2" aria-labelledby="fase-2-t">
-      <h2 class="c-fase__t" id="fase-2-t"><span class="c-fase__n" aria-hidden="true">2</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
+      <h2 class="c-fase__t" id="fase-2-t"><span class="c-fase__n" aria-hidden="true">{nHacer}</span>{FASES[1]} <span class="c-fase__sub">la tarea de este paso</span></h2>
       {paso.prompts.length > 0 && (
         <section aria-labelledby="prompts-t" class="c-fase__bloque">
           <div class="c-seccion__cab"><h3 id="prompts-t" class="c-headline">Prompts de este paso</h3><p class="c-seccion__extra">{paso.prompts.length} {paso.prompts.length === 1 ? 'prompt' : 'prompts'}</p></div>
@@ -139,18 +148,12 @@ const FASES = ['¿Qué debo saber?', '¿Qué puedo hacer?', 'Guardar en mi proye
           )}
         </section>
       )}
-
-      {!hayTarea && (
-        <div class="c-card c-card--info c-fase__vacia">
-          <p>Este paso es de lectura: no trae prompts ni herramientas propias.</p>
-          <a class="c-enlace-flecha" href={`/prompts/?plan=${plan.slug}`}>Ver todos los prompts del plan <Icon nombre="flecha" /></a>
-        </div>
-      )}
     </section>
+    )}
 
     <section class="c-fase" id="fase-3" aria-labelledby="fase-3-t">
-      <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">3</span>{FASES[2]}</h2>
-      <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={paso.prompts.map((p) => p.id)} n={paso.n} nivel="h3" />
+      <h2 class="c-fase__t" id="fase-3-t"><span class="c-fase__n" aria-hidden="true">{nGuardar}</span>{FASES[2]}</h2>
+      {hayCaja && <SaveDeliverable plan={plan.slug} planTitulo={plan.titulo} paso={paso.slug} titulo={paso.titulo} prompts={paso.prompts.map((p) => p.id)} n={paso.n} nivel="h3" />}
       <div class="c-acciones"><button type="button" class="c-btn c-btn--blanco c-btn--peq" data-js="marcar-paso" data-plan={plan.slug} data-paso={paso.slug} aria-pressed="false">Marcar paso como completado</button></div>
     </section>
   </div>
